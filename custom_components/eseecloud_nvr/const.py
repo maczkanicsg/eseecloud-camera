@@ -3,7 +3,7 @@
 from datetime import timedelta
 
 DOMAIN = "eseecloud_nvr"
-VERSION = "0.2.0"  # keep in step with manifest.json; also refreshes the card in browsers
+VERSION = "0.2.1"  # keep in step with manifest.json; also refreshes the card in browsers
 MANUFACTURER = "Eseecloud"
 
 CONF_HTTP_PORT = "http_port"

@@ -19,26 +19,30 @@ Kirakhatod a kamerák képét az irányítópultra, a világítás, a fűtés é
 
 ## Mi kell hozzá?
 
-- Home Assistant 2026.10 vagy újabb, és benne a [HACS](https://hacs.xyz/docs/use/).
+- Home Assistant **2026.11 vagy újabb**. Ebben már benne van a Marketplace, amiből ez települ, mást nem kell hozzá telepíteni.
+- Egy ingyenes [GitHub](https://github.com/signup)-fiók. Telepítéskor a Home Assistant kérheti, hogy kapcsold össze vele.
 - A rögzítő legyen bekapcsolva, és ugyanazon a hálózaton, mint a Home Assistant.
 - A rögzítő **eszközjelszava**. Ez nem az Eseecloud-fiókod jelszava, hanem az, amelyik magához a rögzítőhöz tartozik. Nézd meg a rögzítő dobozát, a matricáját, vagy az alkalmazásban az eszköz beállításait.
 
 ## Telepítés
 
-1. Bökj erre a gombra, és a megnyíló ablakban nyomd meg a **Letöltés** gombot:
+1. Bökj erre a gombra, majd a Home Assistantban nyomd meg a **Hozzáadás**, utána a **Telepítés** gombot:
 
-   [![HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=maczkanicsg&repository=eseecloud-kamerak&category=integration)
-2. Indítsd újra a Home Assistantot.
+   [![Megnyitás a Home Assistantban](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=maczkanicsg&repository=eseecloud-kamerak&category=integration)
+
+   Ha az oldal előbb a Home Assistantod címét kéri, azt írd be, amivel be szoktál lépni. Ha GitHub-kapcsolatot kér, kövesd a lépéseit: egy kódot ad, azt kell beírnod a GitHub oldalán.
+2. Nyomd meg a megjelenő **Home Assistant újraindítása** gombot, és várj egy-két percet.
 3. Bökj erre a gombra:
 
-   [![Home Assistant](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=eseecloud_nvr)
+   [![Integráció hozzáadása](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=eseecloud_nvr)
 4. Pár másodperc alatt megkeresi a rögzítőt. Válaszd ki, írd be az eszközjelszót, és kész.
 
 <details>
-<summary>Ha a gombok nem működnek</summary>
+<summary>Ha a gombok nem működnek, vagy régebbi a Home Assistantod</summary>
 
-- **Telepítés:** HACS → jobb fent a három pont → **Egyéni tárolók** (Custom repositories). A cím: `https://github.com/maczkanicsg/eseecloud-kamerak`, a típus: **Integráció**. Hozzáadás után keresd meg az **Eseecloud kamerák** nevet, és töltsd le.
-- **Beállítás:** Beállítások → Eszközök és szolgáltatások → Integráció hozzáadása → **Eseecloud kamerák**.
+- **Telepítés kézzel:** Beállítások → Marketplace → **Hozzáadás hivatkozásból**, és illeszd be ezt: `https://github.com/maczkanicsg/eseecloud-kamerak`
+- **Beállítás kézzel:** Beállítások → Eszközök és szolgáltatások → Integráció hozzáadása → **Eseecloud kamerák**.
+- **Home Assistant 2026.10:** ebben még nincs Marketplace, ott a [HACS](https://hacs.xyz/docs/use/) kell hozzá. HACS → jobb fent a három pont → egyéni tárolók, ugyanezzel a címmel, integráció típussal.
 
 </details>
 
@@ -77,7 +81,7 @@ A képminőséget az integráció **Beállítás** gombjánál változtathatod m
 - HD still images, live video on tap (converted to H.264, so it plays on every phone).
 - Comes with its own dashboard card with a camera picker.
 
-**Install:** use the two buttons above, or by hand: HACS → three dots → *Custom repositories* → paste `https://github.com/maczkanicsg/eseecloud-kamerak`, type *Integration* → download **Eseecloud kamerák** → restart → *Settings → Devices & services → Add integration → Eseecloud kamerák*. You need the **device password of the recorder**, not that of your Eseecloud account.
+**Install (Home Assistant 2026.11 or newer):** use the two buttons above, or by hand: *Settings → Marketplace → Add from link* → `https://github.com/maczkanicsg/eseecloud-kamerak` → install → restart → *Settings → Devices & services → Add integration → Eseecloud kamerák*. On 2026.10 use HACS and add the same address as a custom repository. You need the **device password of the recorder**, not that of your Eseecloud account.
 
 **Card:** *Edit dashboard → Add card*, pick one of the cameras and choose "Cameras (Eseecloud)".
 
