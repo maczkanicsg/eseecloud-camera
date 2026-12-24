@@ -1,0 +1,32 @@
+{
+  "domain": "eseecloud_nvr",
+  "name": "Eseecloud kamerák",
+  "after_dependencies": [
+    "go2rtc"
+  ],
+  "codeowners": [
+    "@maczkanicsg"
+  ],
+  "config_flow": true,
+  "dependencies": [
+    "ffmpeg",
+    "frontend",
+    "http",
+    "network",
+    "stream"
+  ],
+  "dhcp": [
+    {
+      "macaddress": "9CA3A9*"
+    },
+    {
+      "macaddress": "9CA3AA*"
+    }
+  ],
+  "documentation": "https://github.com/maczkanicsg/eseecloud-kamerak",
+  "integration_type": "hub",
+  "iot_class": "local_polling",
+  "issue_tracker": "https://github.com/maczkanicsg/eseecloud-kamerak/issues",
+  "requirements": [],
+  "version": "0.2.0"
+}

@@ -1,0 +1,87 @@
+{
+  "config": {
+    "flow_title": "{name}",
+    "step": {
+      "user": {
+        "title": "Recorders found",
+        "description": "These were found on your network. Choose yours.",
+        "data": {
+          "host": "Recorder"
+        }
+      },
+      "manual": {
+        "title": "Address of the recorder",
+        "description": "No recorder was found, or you want to enter its address yourself. Check that it is switched on and on the same network as Home Assistant. Its address is listed in your router and in the recorder's network settings.",
+        "data": {
+          "host": "Address (for example 192.168.1.50)"
+        }
+      },
+      "password": {
+        "title": "Password of the recorder",
+        "description": "Recorder: {host}\n\nThis is the device password of the recorder itself, **not** the password of your Eseecloud account. The user name is almost always admin. Leave it empty if the recorder has no password.",
+        "data": {
+          "password": "Device password",
+          "username": "User name"
+        }
+      },
+      "reauth_confirm": {
+        "title": "New password needed",
+        "description": "The recorder ({host}) no longer accepts the saved password. Enter the new device password.",
+        "data": {
+          "password": "Device password"
+        }
+      },
+      "reconfigure": {
+        "title": "Change the recorder",
+        "description": "Use this if the recorder has a new address or a new password.",
+        "data": {
+          "host": "Address",
+          "password": "Device password"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Cannot reach the recorder at this address. Check the address and that it is switched on.",
+      "invalid_auth": "Wrong password. The device password of the recorder is needed, not that of the Eseecloud account.",
+      "not_supported": "This device answers, but its type is not supported.",
+      "no_cameras": "No camera is paired with the recorder."
+    },
+    "abort": {
+      "already_configured": "This recorder is already set up.",
+      "already_in_progress": "This recorder is already being set up.",
+      "not_supported": "This device is not a supported recorder.",
+      "wrong_recorder": "There is a different recorder at this address.",
+      "reauth_successful": "The new password was saved.",
+      "reconfigure_successful": "The change was saved."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Picture quality",
+        "data": {
+          "image_quality": "Still image",
+          "live_quality": "Live video",
+          "h264": "Convert live video so that every phone can play it"
+        },
+        "data_description": {
+          "live_quality": "High quality starts slower and uses more processing power.",
+          "h264": "Only switch this off if all your devices can play H.265 video."
+        }
+      }
+    }
+  },
+  "selector": {
+    "quality": {
+      "options": {
+        "hd": "High (HD)",
+        "sd": "Economical (SD)"
+      }
+    },
+    "recorder": {
+      "options": {
+        "manual": "Enter the address myself"
+      }
+    }
+  }
+}

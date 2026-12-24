@@ -1,0 +1,87 @@
+{
+  "config": {
+    "flow_title": "{name}",
+    "step": {
+      "user": {
+        "title": "Megtalált rögzítők",
+        "description": "Ezeket találtam a hálózaton. Válaszd ki a tiédet.",
+        "data": {
+          "host": "Rögzítő"
+        }
+      },
+      "manual": {
+        "title": "A rögzítő címe",
+        "description": "Nem találtam magamtól a rögzítőt, vagy kézzel szeretnéd megadni. Nézd meg, hogy be van-e kapcsolva, és ugyanazon a hálózaton van-e, mint a Home Assistant. A címét a routered listájában, vagy a rögzítő hálózati beállításainál találod.",
+        "data": {
+          "host": "Cím (például 192.168.1.50)"
+        }
+      },
+      "password": {
+        "title": "A rögzítő jelszava",
+        "description": "Rögzítő: {host}\n\nEz a rögzítő saját eszközjelszava, **nem** az Eseecloud-fiókod jelszava. A felhasználónév szinte mindig admin. Ha a rögzítőnek nincs jelszava, hagyd üresen.",
+        "data": {
+          "password": "Eszközjelszó",
+          "username": "Felhasználónév"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Új jelszó kell",
+        "description": "A rögzítő ({host}) már nem fogadja el a mentett jelszót. Add meg az új eszközjelszót.",
+        "data": {
+          "password": "Eszközjelszó"
+        }
+      },
+      "reconfigure": {
+        "title": "Rögzítő módosítása",
+        "description": "Ha a rögzítő új címet kapott, vagy megváltozott a jelszava.",
+        "data": {
+          "host": "Cím",
+          "password": "Eszközjelszó"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Nem érem el a rögzítőt ezen a címen. Ellenőrizd a címet, és hogy be van-e kapcsolva.",
+      "invalid_auth": "Rossz a jelszó. A rögzítő eszközjelszava kell, nem az Eseecloud-fióké.",
+      "not_supported": "Ez az eszköz válaszol, de nem ismerem ezt a típust.",
+      "no_cameras": "A rögzítőhöz nincs kamera párosítva."
+    },
+    "abort": {
+      "already_configured": "Ez a rögzítő már be van állítva.",
+      "already_in_progress": "Ennek a rögzítőnek a beállítása már folyamatban van.",
+      "not_supported": "Ez az eszköz nem támogatott rögzítő.",
+      "wrong_recorder": "Ezen a címen egy másik rögzítő van.",
+      "reauth_successful": "Az új jelszó mentve.",
+      "reconfigure_successful": "A módosítás mentve."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Képminőség",
+        "data": {
+          "image_quality": "Állókép",
+          "live_quality": "Élőkép",
+          "h264": "Élőkép átalakítása, hogy minden telefonon menjen"
+        },
+        "data_description": {
+          "live_quality": "A jobb minőség lassabban indul, és jobban terheli a gépet.",
+          "h264": "Csak akkor kapcsold ki, ha minden eszközöd lejátssza a H.265 videót."
+        }
+      }
+    }
+  },
+  "selector": {
+    "quality": {
+      "options": {
+        "hd": "Éles (HD)",
+        "sd": "Takarékos (SD)"
+      }
+    },
+    "recorder": {
+      "options": {
+        "manual": "Kézzel adom meg a címet"
+      }
+    }
+  }
+}
