@@ -1,0 +1,87 @@
+{
+  "config": {
+    "flow_title": "{name}",
+    "step": {
+      "user": {
+        "title": "Registratori trovati",
+        "description": "Questi sono stati trovati nella tua rete. Scegli il tuo.",
+        "data": {
+          "host": "Registratore"
+        }
+      },
+      "manual": {
+        "title": "Indirizzo del registratore",
+        "description": "Non è stato trovato alcun registratore, oppure vuoi inserire l'indirizzo a mano. Controlla che sia acceso e nella stessa rete di Home Assistant. L'indirizzo si trova nel router e nelle impostazioni di rete del registratore.",
+        "data": {
+          "host": "Indirizzo (per esempio 192.168.1.50)"
+        }
+      },
+      "password": {
+        "title": "Password del registratore",
+        "description": "Registratore: {host}\n\nÈ la password del registratore stesso, **non** quella del tuo account EseeCloud. Il nome utente è quasi sempre admin. Lascia vuoto se il registratore non ha una password.",
+        "data": {
+          "password": "Password del dispositivo",
+          "username": "Nome utente"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Serve una nuova password",
+        "description": "Il registratore ({host}) non accetta più la password salvata. Inserisci la nuova password del dispositivo.",
+        "data": {
+          "password": "Device password"
+        }
+      },
+      "reconfigure": {
+        "title": "Modifica il registratore",
+        "description": "Se il registratore ha un nuovo indirizzo o una nuova password.",
+        "data": {
+          "host": "Indirizzo",
+          "password": "Device password"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Il registratore non è raggiungibile a questo indirizzo. Controlla l'indirizzo e che sia acceso.",
+      "invalid_auth": "Password errata. Serve quella del registratore, non quella dell'account EseeCloud.",
+      "not_supported": "Questo dispositivo risponde, ma il suo tipo non è supportato.",
+      "no_cameras": "Nessuna telecamera è associata al registratore."
+    },
+    "abort": {
+      "already_configured": "Questo registratore è già configurato.",
+      "already_in_progress": "La configurazione di questo registratore è già in corso.",
+      "not_supported": "Questo dispositivo non è un registratore supportato.",
+      "wrong_recorder": "A questo indirizzo c’è un altro registratore.",
+      "reauth_successful": "La nuova password è stata salvata.",
+      "reconfigure_successful": "La modifica è stata salvata."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Qualità delle immagini",
+        "data": {
+          "image_quality": "Immagine fissa",
+          "live_quality": "Video dal vivo",
+          "h264": "Converti il video dal vivo per tutti i telefoni"
+        },
+        "data_description": {
+          "live_quality": "L'alta qualità parte più lentamente e richiede più potenza.",
+          "h264": "Disattivalo solo se tutti i tuoi dispositivi riproducono video H.265."
+        }
+      }
+    }
+  },
+  "selector": {
+    "quality": {
+      "options": {
+        "hd": "Alta (HD)",
+        "sd": "Economica (SD)"
+      }
+    },
+    "recorder": {
+      "options": {
+        "manual": "Inserisco io l'indirizzo"
+      }
+    }
+  }
+}

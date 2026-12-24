@@ -1,10 +1,10 @@
-"""Constants for the Eseecloud NVR integration."""
+"""Constants for the EseeCloud NVR integration."""
 
 from datetime import timedelta
 
 DOMAIN = "eseecloud_nvr"
-VERSION = "0.3.0"  # keep in step with manifest.json; also refreshes the card in browsers
-MANUFACTURER = "Eseecloud"
+VERSION = "0.4.0"  # keep in step with manifest.json; also refreshes the card in browsers
+MANUFACTURER = "EseeCloud"
 
 CONF_HTTP_PORT = "http_port"
 CONF_KP2P_PORT = "kp2p_port"
@@ -35,6 +35,6 @@ IMAGE_PAUSE = 0.5
 PREVIEW_WIDTH = 800  # up to this width the small picture is good enough
 BUSY_PAUSE = 60.0
 
-CARD_URL = f"/{DOMAIN}/eseecloud-kamera-kartya.js"
+CARD_URL = f"/{DOMAIN}/eseecloud-camera-card.js"
 ATTR_IMAGE_TIME = "image_time"
 ATTR_PREVIEW_TIME = "preview_time"

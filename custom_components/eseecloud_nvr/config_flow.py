@@ -60,7 +60,7 @@ def _clean_host(value: str) -> str:
     return value.strip().removeprefix("http://").removeprefix("https://").split("/")[0]
 
 
-class EseecloudConfigFlow(ConfigFlow, domain=DOMAIN):
+class EseeCloudConfigFlow(ConfigFlow, domain=DOMAIN):
     """Find the recorder, ask for its password, done."""
 
     VERSION = 1
@@ -213,16 +213,16 @@ class EseecloudConfigFlow(ConfigFlow, domain=DOMAIN):
             return {"base": "not_supported"}, None, ""
         if not cameras:
             return {"base": "no_cameras"}, None, ""
-        return {}, info.device_id, f"Eseecloud {info.model}"
+        return {}, info.device_id, f"EseeCloud {info.model}"
 
     @staticmethod
     @callback
     def async_get_options_flow(config_entry: ConfigEntry) -> OptionsFlow:
         """Return the options dialog."""
-        return EseecloudOptionsFlow()
+        return EseeCloudOptionsFlow()
 
 
-class EseecloudOptionsFlow(OptionsFlow):
+class EseeCloudOptionsFlow(OptionsFlow):
     """Picture quality."""
 
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:

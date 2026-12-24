@@ -1,0 +1,87 @@
+{
+  "config": {
+    "flow_title": "{name}",
+    "step": {
+      "user": {
+        "title": "Înregistratoare găsite",
+        "description": "Acestea au fost găsite în rețeaua ta. Alege-l pe al tău.",
+        "data": {
+          "host": "Înregistrator"
+        }
+      },
+      "manual": {
+        "title": "Adresa înregistratorului",
+        "description": "Nu a fost găsit niciun înregistrator sau vrei să introduci adresa manual. Verifică dacă este pornit și în aceeași rețea cu Home Assistant. Adresa apare în router și în setările de rețea ale înregistratorului.",
+        "data": {
+          "host": "Adresă (de exemplu 192.168.1.50)"
+        }
+      },
+      "password": {
+        "title": "Parola înregistratorului",
+        "description": "Înregistrator: {host}\n\nEste parola înregistratorului, **nu** cea a contului EseeCloud. Numele de utilizator este aproape întotdeauna admin. Lasă gol dacă înregistratorul nu are parolă.",
+        "data": {
+          "password": "Parola dispozitivului",
+          "username": "Nume de utilizator"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Este necesară o parolă nouă",
+        "description": "Înregistratorul ({host}) nu mai acceptă parola salvată. Introdu noua parolă a dispozitivului.",
+        "data": {
+          "password": "Device password"
+        }
+      },
+      "reconfigure": {
+        "title": "Modifică înregistratorul",
+        "description": "Dacă înregistratorul are o adresă sau o parolă nouă.",
+        "data": {
+          "host": "Adresă",
+          "password": "Device password"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Înregistratorul nu răspunde la această adresă. Verifică adresa și dacă este pornit.",
+      "invalid_auth": "Parolă greșită. Este necesară parola înregistratorului, nu cea a contului EseeCloud.",
+      "not_supported": "Acest dispozitiv răspunde, dar tipul lui nu este acceptat.",
+      "no_cameras": "Nicio cameră nu este asociată cu înregistratorul."
+    },
+    "abort": {
+      "already_configured": "Acest înregistrator este deja configurat.",
+      "already_in_progress": "Acest înregistrator este în curs de configurare.",
+      "not_supported": "Acest dispozitiv nu este un înregistrator acceptat.",
+      "wrong_recorder": "La această adresă se află alt înregistrator.",
+      "reauth_successful": "Parola nouă a fost salvată.",
+      "reconfigure_successful": "Modificarea a fost salvată."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Calitatea imaginii",
+        "data": {
+          "image_quality": "Imagine statică",
+          "live_quality": "Video în direct",
+          "h264": "Convertește imaginea în direct pentru orice telefon"
+        },
+        "data_description": {
+          "live_quality": "Calitatea înaltă pornește mai greu și folosește mai mult procesorul.",
+          "h264": "Dezactivează doar dacă toate dispozitivele tale redau video H.265."
+        }
+      }
+    }
+  },
+  "selector": {
+    "quality": {
+      "options": {
+        "hd": "Înaltă (HD)",
+        "sd": "Economică (SD)"
+      }
+    },
+    "recorder": {
+      "options": {
+        "manual": "Introduc eu adresa"
+      }
+    }
+  }
+}

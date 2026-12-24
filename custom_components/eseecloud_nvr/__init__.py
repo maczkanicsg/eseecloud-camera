@@ -1,4 +1,4 @@
-"""Eseecloud / Juan (Hiseeu, Jooan and other brands) recorders in Home Assistant, locally."""
+"""EseeCloud / Juan (Hiseeu, Jooan and other brands) recorders in Home Assistant, locally."""
 
 from __future__ import annotations
 
@@ -21,7 +21,7 @@ PLATFORMS = [Platform.CAMERA]
 
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     """Offer the dashboard card. It needs no separate download or resource entry."""
-    card = Path(__file__).parent / "frontend" / "eseecloud-kamera-kartya.js"
+    card = Path(__file__).parent / "frontend" / "eseecloud-camera-card.js"
     await hass.http.async_register_static_paths([StaticPathConfig(CARD_URL, str(card), True)])
     add_extra_js_url(hass, f"{CARD_URL}?v={VERSION}")
     return True

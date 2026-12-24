@@ -39,7 +39,7 @@ def entry(nvr):
 
     uid = hashlib.sha256(nvr.uid.encode()).hexdigest()[:24]
     return MockConfigEntry(
-        domain=DOMAIN, unique_id=uid, title="Eseecloud K8510-W",
+        domain=DOMAIN, unique_id=uid, title="EseeCloud K8510-W",
         data={"host": "127.0.0.1", "username": "admin", "password": PASSWORD,
               "http_port": nvr.port, "kp2p_port": nvr.port, "device_id": uid},
     )  # fmt: skip

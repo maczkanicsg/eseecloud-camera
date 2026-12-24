@@ -1,0 +1,87 @@
+{
+  "config": {
+    "flow_title": "{name}",
+    "step": {
+      "user": {
+        "title": "Znalezione rejestratory",
+        "description": "Te urządzenia znaleziono w Twojej sieci. Wybierz swoje.",
+        "data": {
+          "host": "Rejestrator"
+        }
+      },
+      "manual": {
+        "title": "Adres rejestratora",
+        "description": "Nie znaleziono rejestratora albo chcesz podać adres samodzielnie. Sprawdź, czy jest włączony i w tej samej sieci co Home Assistant. Adres znajdziesz w routerze i w ustawieniach sieci rejestratora.",
+        "data": {
+          "host": "Adres (na przykład 192.168.1.50)"
+        }
+      },
+      "password": {
+        "title": "Hasło rejestratora",
+        "description": "Rejestrator: {host}\n\nChodzi o hasło samego rejestratora, a **nie** konta EseeCloud. Nazwa użytkownika to prawie zawsze admin. Zostaw puste, jeśli rejestrator nie ma hasła.",
+        "data": {
+          "password": "Hasło urządzenia",
+          "username": "Nazwa użytkownika"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Potrzebne nowe hasło",
+        "description": "Rejestrator ({host}) nie przyjmuje już zapisanego hasła. Podaj nowe hasło urządzenia.",
+        "data": {
+          "password": "Device password"
+        }
+      },
+      "reconfigure": {
+        "title": "Zmiana rejestratora",
+        "description": "Gdy rejestrator ma nowy adres lub nowe hasło.",
+        "data": {
+          "host": "Adres",
+          "password": "Device password"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Rejestrator nie odpowiada pod tym adresem. Sprawdź adres i czy jest włączony.",
+      "invalid_auth": "Błędne hasło. Potrzebne jest hasło rejestratora, a nie konta EseeCloud.",
+      "not_supported": "To urządzenie odpowiada, ale jego typ nie jest obsługiwany.",
+      "no_cameras": "Z rejestratorem nie sparowano żadnej kamery."
+    },
+    "abort": {
+      "already_configured": "Ten rejestrator jest już skonfigurowany.",
+      "already_in_progress": "Trwa już konfiguracja tego rejestratora.",
+      "not_supported": "To urządzenie nie jest obsługiwanym rejestratorem.",
+      "wrong_recorder": "Pod tym adresem jest inny rejestrator.",
+      "reauth_successful": "Nowe hasło zostało zapisane.",
+      "reconfigure_successful": "Zmiana została zapisana."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Jakość obrazu",
+        "data": {
+          "image_quality": "Zdjęcie",
+          "live_quality": "Obraz na żywo",
+          "h264": "Przekształcaj obraz na żywo, aby działał na każdym telefonie"
+        },
+        "data_description": {
+          "live_quality": "Wysoka jakość uruchamia się wolniej i bardziej obciąża procesor.",
+          "h264": "Wyłącz tylko wtedy, gdy wszystkie Twoje urządzenia odtwarzają wideo H.265."
+        }
+      }
+    }
+  },
+  "selector": {
+    "quality": {
+      "options": {
+        "hd": "Wysoka (HD)",
+        "sd": "Oszczędna (SD)"
+      }
+    },
+    "recorder": {
+      "options": {
+        "manual": "Podam adres samodzielnie"
+      }
+    }
+  }
+}

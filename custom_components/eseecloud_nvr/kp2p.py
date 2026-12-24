@@ -1,4 +1,4 @@
-"""Local "kp2p" video client (WebSocket, port 10000) for Eseecloud / Juan based recorders.
+"""Local "kp2p" video client (WebSocket, port 10000) for EseeCloud / Juan based recorders.
 
 Python port of kp2p.js from dooxlait/hiseeu-kp2p (MIT); the session handling follows
 meust3/home-assistant-jooan-nvr (MIT). Only talks to the recorder, never to a cloud.

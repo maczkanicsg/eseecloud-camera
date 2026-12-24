@@ -1,111 +1,94 @@
-# Eseecloud kamerák – Home Assistant
+# EseeCloud Camera – Home Assistant
 
-🇬🇧 [English below](#english)
+🇬🇧 [English](https://github.com/maczkanicsg/eseecloud-camera/blob/main/README.md) · 🇭🇺 [Magyar](https://github.com/maczkanicsg/eseecloud-camera/blob/main/README.hu.md)
 
-## Mihez való?
+## What is it for?
 
-Ha a kameráidat a telefonodon az **Eseecloud** alkalmazásban nézed, és van hozzájuk egy **rögzítő doboz** (NVR), akkor ezzel a **Home Assistantban** is láthatod őket. Ilyen rendszert árul például a Hiseeu és a Jooan.
+If you watch your cameras in the **EseeCloud** phone app and they are connected to a **recorder box** (NVR), this shows them in **Home Assistant** too. Hiseeu and Jooan sell such kits, among others.
 
-Kirakhatod a kamerák képét az irányítópultra, a világítás, a fűtés és a többi eszközöd mellé. A kép egyenesen a rögzítőből jön, a saját hálózatodon, felhő nélkül. Az Eseecloud alkalmazás közben ugyanúgy használható marad.
+Put your cameras on the dashboard, next to your lights, heating and other devices. The pictures come straight from the recorder on your own network, without the cloud. The EseeCloud app keeps working as before.
 
-**Mire nem jó?** Hangot, visszajátszást és mozgásjelzést nem ad, ezekre maradjon az Eseecloud. Rögzítő nélküli, önálló kamerával nincs kipróbálva.
+**What is it not for?** There is no sound, playback or motion detection, so keep the EseeCloud app for those. Stand-alone cameras without a recorder are untested.
 
-## Mit tud?
+## Features
 
-- Magától megtalálja a rögzítőt a hálózaton.
-- Magától felveszi az összes kamerát, akár 3, akár 10 van. Az új kamera később is magától megjelenik.
-- A kép azonnal megjelenik kicsiben, és rögtön utána élesre (HD) vált. Koppintásra élőkép.
-- Saját kártya: a listából kipipálod, melyik kamera kerüljön rá.
+- Finds the recorder on your network by itself.
+- Adds all cameras by itself, whether there are 3 or 10. Cameras added later appear on their own.
+- A small picture at once, replaced by the sharp (HD) one a moment later. Tap for live video.
+- Its own dashboard card: tick the cameras you want on it.
+- 12 languages: English, Hungarian, German, French, Spanish, Italian, Portuguese, Dutch, Polish, Czech, Slovak and Romanian. It follows the language of Home Assistant, and you can choose another one on the card.
 
-## Mi kell hozzá?
+## What do I need?
 
-- Home Assistant **2026.11 vagy újabb**. Ebben már benne van a Marketplace, amiből ez települ, mást nem kell hozzá telepíteni.
-- Egy ingyenes [GitHub](https://github.com/signup)-fiók. Telepítéskor a Home Assistant kérheti, hogy kapcsold össze vele.
-- A rögzítő legyen bekapcsolva, és ugyanazon a hálózaton, mint a Home Assistant.
-- A rögzítő **eszközjelszava**. Ez nem az Eseecloud-fiókod jelszava, hanem az, amelyik magához a rögzítőhöz tartozik. Nézd meg a rögzítő dobozát, a matricáját, vagy az alkalmazásban az eszköz beállításait.
+- Home Assistant **2026.11 or newer**. It has the Marketplace built in, so nothing else has to be installed.
+- A free [GitHub](https://github.com/signup) account. Home Assistant may ask you to connect it during installation.
+- The recorder switched on, and on the same network as Home Assistant.
+- The **device password of the recorder**. This is not the password of your EseeCloud account. Look at the box or the sticker of the recorder, or at the device settings in the app. If you cannot find it, reset the recorder to factory settings and set a new one; the cameras probably have to be paired again.
 
-## Telepítés
+## Installation
 
-**1. Másold be a linket**
+**1. Paste the link**
 
-- A Home Assistantban: **Beállítások → Marketplace**. Ha figyelmeztetést mutat, olvasd el és fogadd el.
-- Jobb fent: **Hozzáadás hivatkozásból**. Telefonon ez csak egy láncszem ikon, + jellel.
-- Másold be ezt, és nyomd meg a **Hozzáadás** gombot:
+- In Home Assistant: **Settings → Marketplace**. If you see a warning, read and accept it.
+- At the top right: **Add from link**. On a phone this is just a chain icon with a + sign.
+- Paste this and press **Add**:
 
   ```
-  https://github.com/maczkanicsg/eseecloud-kamerak
+  https://github.com/maczkanicsg/eseecloud-camera
   ```
-- Ha GitHub-kapcsolatot kér, kapsz egy kódot. Azt írd be a GitHub oldalán, és engedélyezd.
+- If it asks for a GitHub connection, you get a code. Enter it on GitHub and approve.
 
-**2. Telepítsd**
+**2. Install**
 
-- Keress rá a Marketplace-ben: **Eseecloud kamerák**. Bökj rá, majd **Telepítés**.
-- Nyomd meg a **Home Assistant újraindítása** gombot, és várj egy-két percet.
+- Search the Marketplace for **EseeCloud Camera**, open it and press **Install**.
+- Press **Restart Home Assistant** and wait a minute or two.
 
-**3. Vedd fel a kamerákat**
+**3. Add your cameras**
 
-- **Beállítások → Eszközök és szolgáltatások → Integráció hozzáadása → Eseecloud kamerák.**
-- Pár másodperc alatt megkeresi a rögzítőt. Válaszd ki, írd be az eszközjelszót, és kész. A kamerákat magától felveszi.
+- **Settings → Devices & services → Add integration → EseeCloud Camera.**
+- It finds the recorder in a few seconds. Choose it, enter the device password, and that is it. The cameras are added by themselves.
 
 <details>
-<summary>Gyorsabban, gombokkal</summary>
+<summary>Faster, with buttons</summary>
 
-Telepítés: [![Megnyitás a Home Assistantban](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=maczkanicsg&repository=eseecloud-kamerak&category=integration)
+Install: [![Open in Home Assistant](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=maczkanicsg&repository=eseecloud-camera&category=integration)
 
-Beállítás az újraindítás után: [![Integráció hozzáadása](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=eseecloud_nvr)
+Set up after the restart: [![Add integration](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=eseecloud_nvr)
 
-Ha az oldal a Home Assistantod címét kéri, azt írd be, amivel be szoktál lépni.
+If the page asks for the address of your Home Assistant, enter the one you use to log in.
 
 </details>
 
 <details>
-<summary>Régebbi, 2026.10-es Home Assistanttal</summary>
+<summary>With the older Home Assistant 2026.10</summary>
 
-Ebben még nincs Marketplace, a [HACS](https://hacs.xyz/docs/use/) kell hozzá. HACS → jobb fent a három pont → egyéni tárolók, ugyanezzel a címmel, integráció típussal.
+It has no Marketplace yet and needs [HACS](https://hacs.xyz/docs/use/). HACS → three dots at the top right → custom repositories, with the same address, type integration.
 
 </details>
 
-## A kártya
+## The card
 
-Az irányítópulton: **Szerkesztés → Kártya hozzáadása**. Válassz ki egy kamerát, és alatta fel is ajánlja a „Kamerák (Eseecloud)” kártyát. A „Kártya szerint” fülön is megtalálod, ha rákeresel: *eseecloud*.
+On the dashboard: **Edit → Add card**. Pick a camera, and the "EseeCloud Camera" card is suggested for it. You also find it on the "By card" tab when you search for *eseecloud*.
 
-A kártya beállításánál kipipálod, melyik kamera legyen rajta. Többet is választhatsz, átnevezheted és sorba rakhatod őket. Ha telepítés után nem látod a kártyát, frissítsd az oldalt, telefonon zárd be és nyisd meg újra az alkalmazást.
+In the settings of the card, tick the cameras you want on it. You can choose several, rename them, change their order, and pick the language. If the card is missing after the installation, reload the page; on a phone, close and reopen the app.
 
-## Ha valami nem megy
+## If something does not work
 
-| Mit látsz? | Mit tegyél? |
+| What do you see? | What to do |
 |---|---|
-| Nem találja a rögzítőt | Add meg kézzel a címét. A routered listájában vagy a rögzítő hálózati beállításainál találod. |
-| Rossz a jelszó | A rögzítő eszközjelszava kell, nem az Eseecloud-fióké. |
-| Egy kamera nem elérhető | A rögzítő nem látja a kamerát. Nézd meg, van-e áram alatt. |
-| Homályos marad a kép | A rögzítő épp nem tud éles képet adni, például mert más is nézi. Kb. egy perc múlva magától újra próbálja. |
+| The recorder is not found | Enter its address yourself. It is listed in your router and in the recorder's network settings. |
+| Wrong password | The device password of the recorder is needed, not that of the EseeCloud account. |
+| A camera is unavailable | The recorder does not see the camera. Check its power. |
+| The picture stays blurry | The recorder cannot deliver a sharp picture right now, for example because somebody else is watching. It tries again by itself after about a minute. |
 
-A képminőséget az integráció **Beállítás** gombjánál változtathatod meg.
+You can change the picture quality in the options of the integration.
 
-## Amit jó tudni
+## Good to know
 
-- Csak a rögzítővel beszél, a saját hálózatodon belül. Beállítást nem módosít rajta.
-- A rögzítő gyengén titkosítja a jelszavát, ezért olyat használj hozzá, amit máshol nem.
-- Kipróbálva: K8510-W rögzítő (3.6.2.11 firmware), 3 kamerával.
+- It only talks to the recorder, inside your own network, and never changes its settings.
+- The recorder protects its password poorly, so use one that you do not use elsewhere.
+- Tested with a K8510-W recorder (firmware 3.6.2.11) and three cameras.
 
----
+## Credits
 
-## English
-
-**What is it for?** If you watch your cameras in the **Eseecloud** phone app and they are connected to a **recorder box** (NVR), this shows them in **Home Assistant** too. Hiseeu and Jooan sell such kits, among others. The pictures come straight from the recorder on your own network, without the cloud, and the app keeps working as before.
-
-**What is it not for?** There is no sound, playback or motion detection. Stand-alone cameras without a recorder are untested.
-
-- Finds the recorder on your network and adds every paired camera by itself; cameras added later appear on their own.
-- A small picture at once, replaced by the HD one a moment later. Live video on tap (converted to H.264, so it plays on every phone).
-- Comes with its own dashboard card with a camera picker.
-
-**Install (Home Assistant 2026.11 or newer):** *Settings → Marketplace → Add from link* → `https://github.com/maczkanicsg/eseecloud-kamerak` → install → restart → *Settings → Devices & services → Add integration → Eseecloud kamerák*. On 2026.10 use HACS and add the same address as a custom repository. You need the **device password of the recorder**, not that of your Eseecloud account.
-
-**Card:** *Edit dashboard → Add card*, pick one of the cameras and choose "Cameras (Eseecloud)".
-
-Only the recorder on your own network is contacted, and its settings are never changed. The recorder protects its password poorly, so use one that you do not use elsewhere. Tested with a K8510-W recorder (firmware 3.6.2.11) and three cameras.
-
-## Köszönet / Credits
-
-The video protocol comes from [dooxlait/hiseeu-kp2p](https://github.com/dooxlait/hiseeu-kp2p), the recorder's HTTP API from [meust3/home-assistant-jooan-nvr](https://github.com/meust3/home-assistant-jooan-nvr) (both MIT). Not affiliated with Eseecloud.
+The video protocol comes from [dooxlait/hiseeu-kp2p](https://github.com/dooxlait/hiseeu-kp2p), the recorder's HTTP API from [meust3/home-assistant-jooan-nvr](https://github.com/meust3/home-assistant-jooan-nvr) (both MIT). Not affiliated with EseeCloud.

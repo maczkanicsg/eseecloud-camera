@@ -1,6 +1,6 @@
 {
   "domain": "eseecloud_nvr",
-  "name": "Eseecloud kamerák",
+  "name": "EseeCloud Camera",
   "after_dependencies": [
     "go2rtc"
   ],
@@ -23,10 +23,10 @@
       "macaddress": "9CA3AA*"
     }
   ],
-  "documentation": "https://github.com/maczkanicsg/eseecloud-kamerak",
+  "documentation": "https://github.com/maczkanicsg/eseecloud-camera",
   "integration_type": "hub",
   "iot_class": "local_polling",
-  "issue_tracker": "https://github.com/maczkanicsg/eseecloud-kamerak/issues",
+  "issue_tracker": "https://github.com/maczkanicsg/eseecloud-camera/issues",
   "requirements": [],
-  "version": "0.3.0"
+  "version": "0.4.0"
 }

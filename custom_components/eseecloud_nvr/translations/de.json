@@ -1,0 +1,87 @@
+{
+  "config": {
+    "flow_title": "{name}",
+    "step": {
+      "user": {
+        "title": "Gefundene Rekorder",
+        "description": "Diese wurden in deinem Netzwerk gefunden. Wähle deinen aus.",
+        "data": {
+          "host": "Rekorder"
+        }
+      },
+      "manual": {
+        "title": "Adresse des Rekorders",
+        "description": "Es wurde kein Rekorder gefunden, oder du möchtest die Adresse selbst eingeben. Prüfe, ob er eingeschaltet und im selben Netzwerk wie Home Assistant ist. Die Adresse findest du im Router und in den Netzwerkeinstellungen des Rekorders.",
+        "data": {
+          "host": "Adresse (zum Beispiel 192.168.1.50)"
+        }
+      },
+      "password": {
+        "title": "Passwort des Rekorders",
+        "description": "Rekorder: {host}\n\nGemeint ist das Gerätepasswort des Rekorders, **nicht** das Passwort deines EseeCloud-Kontos. Der Benutzername ist fast immer admin. Lass das Feld leer, wenn der Rekorder kein Passwort hat.",
+        "data": {
+          "password": "Gerätepasswort",
+          "username": "Benutzername"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Neues Passwort nötig",
+        "description": "Der Rekorder ({host}) akzeptiert das gespeicherte Passwort nicht mehr. Gib das neue Gerätepasswort ein.",
+        "data": {
+          "password": "Device password"
+        }
+      },
+      "reconfigure": {
+        "title": "Rekorder ändern",
+        "description": "Wenn der Rekorder eine neue Adresse oder ein neues Passwort hat.",
+        "data": {
+          "host": "Adresse",
+          "password": "Device password"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Der Rekorder ist unter dieser Adresse nicht erreichbar. Prüfe die Adresse und ob er eingeschaltet ist.",
+      "invalid_auth": "Falsches Passwort. Benötigt wird das Gerätepasswort des Rekorders, nicht das des EseeCloud-Kontos.",
+      "not_supported": "Dieses Gerät antwortet, aber sein Typ wird nicht unterstützt.",
+      "no_cameras": "Mit dem Rekorder ist keine Kamera gekoppelt."
+    },
+    "abort": {
+      "already_configured": "Dieser Rekorder ist bereits eingerichtet.",
+      "already_in_progress": "Dieser Rekorder wird gerade eingerichtet.",
+      "not_supported": "Dieses Gerät ist kein unterstützter Rekorder.",
+      "wrong_recorder": "Unter dieser Adresse befindet sich ein anderer Rekorder.",
+      "reauth_successful": "Das neue Passwort wurde gespeichert.",
+      "reconfigure_successful": "Die Änderung wurde gespeichert."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Bildqualität",
+        "data": {
+          "image_quality": "Standbild",
+          "live_quality": "Live-Video",
+          "h264": "Live-Video umwandeln, damit es auf jedem Handy läuft"
+        },
+        "data_description": {
+          "live_quality": "Hohe Qualität startet langsamer und braucht mehr Rechenleistung.",
+          "h264": "Nur ausschalten, wenn alle deine Geräte H.265-Video abspielen können."
+        }
+      }
+    }
+  },
+  "selector": {
+    "quality": {
+      "options": {
+        "hd": "Hoch (HD)",
+        "sd": "Sparsam (SD)"
+      }
+    },
+    "recorder": {
+      "options": {
+        "manual": "Ich gebe die Adresse selbst ein"
+      }
+    }
+  }
+}

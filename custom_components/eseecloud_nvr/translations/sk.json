@@ -1,0 +1,87 @@
+{
+  "config": {
+    "flow_title": "{name}",
+    "step": {
+      "user": {
+        "title": "Nájdené rekordéry",
+        "description": "Tieto sa našli vo vašej sieti. Vyberte svoj.",
+        "data": {
+          "host": "Rekordér"
+        }
+      },
+      "manual": {
+        "title": "Adresa rekordéra",
+        "description": "Nenašiel sa žiadny rekordér, alebo chcete zadať adresu ručne. Skontrolujte, či je zapnutý a v rovnakej sieti ako Home Assistant. Adresu nájdete v routeri a v sieťových nastaveniach rekordéra.",
+        "data": {
+          "host": "Adresa (napríklad 192.168.1.50)"
+        }
+      },
+      "password": {
+        "title": "Heslo rekordéra",
+        "description": "Rekordér: {host}\n\nIde o heslo samotného rekordéra, **nie** o heslo k účtu EseeCloud. Používateľské meno je takmer vždy admin. Ak rekordér heslo nemá, nechajte pole prázdne.",
+        "data": {
+          "password": "Heslo zariadenia",
+          "username": "Používateľské meno"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Je potrebné nové heslo",
+        "description": "Rekordér ({host}) už neprijíma uložené heslo. Zadajte nové heslo zariadenia.",
+        "data": {
+          "password": "Device password"
+        }
+      },
+      "reconfigure": {
+        "title": "Zmeniť rekordér",
+        "description": "Ak má rekordér novú adresu alebo nové heslo.",
+        "data": {
+          "host": "Adresa",
+          "password": "Device password"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Rekordér na tejto adrese neodpovedá. Skontrolujte adresu a či je zapnutý.",
+      "invalid_auth": "Nesprávne heslo. Potrebné je heslo rekordéra, nie účtu EseeCloud.",
+      "not_supported": "Toto zariadenie odpovedá, ale jeho typ nie je podporovaný.",
+      "no_cameras": "S rekordérom nie je spárovaná žiadna kamera."
+    },
+    "abort": {
+      "already_configured": "Tento rekordér je už nastavený.",
+      "already_in_progress": "Tento rekordér sa práve nastavuje.",
+      "not_supported": "Toto zariadenie nie je podporovaný rekordér.",
+      "wrong_recorder": "Na tejto adrese je iný rekordér.",
+      "reauth_successful": "Nové heslo bolo uložené.",
+      "reconfigure_successful": "Zmena bola uložená."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Kvalita obrazu",
+        "data": {
+          "image_quality": "Snímka",
+          "live_quality": "Živé video",
+          "h264": "Prevádzať živé video, aby fungovalo v každom telefóne"
+        },
+        "data_description": {
+          "live_quality": "Vysoká kvalita sa spúšťa pomalšie a viac zaťažuje procesor.",
+          "h264": "Vypnite iba vtedy, ak všetky vaše zariadenia prehrajú video H.265."
+        }
+      }
+    }
+  },
+  "selector": {
+    "quality": {
+      "options": {
+        "hd": "Vysoká (HD)",
+        "sd": "Úsporná (SD)"
+      }
+    },
+    "recorder": {
+      "options": {
+        "manual": "Zadám adresu ručne"
+      }
+    }
+  }
+}

@@ -153,8 +153,22 @@ class NetsdkClient:
         }
 
 
+CAMERA = {
+    "hu": "Kamera",
+    "de": "Kamera",
+    "pl": "Kamera",
+    "cs": "Kamera",
+    "sk": "Kamera",
+    "fr": "Caméra",
+    "es": "Cámara",
+    "it": "Telecamera",
+    "pt": "Câmara",
+    "ro": "Cameră",
+}
+
+
 def default_name(title: str, language: str) -> str:
     """Turn the factory title "CAM1" into something friendlier."""
     if match := re.fullmatch(r"CAM\s*0*(\d+)", title, re.IGNORECASE):
-        return f"{'Kamera' if language.startswith('hu') else 'Camera'} {match.group(1)}"
+        return f"{CAMERA.get(language[:2], 'Camera')} {match.group(1)}"
     return title

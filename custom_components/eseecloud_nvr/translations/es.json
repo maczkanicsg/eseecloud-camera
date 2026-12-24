@@ -1,0 +1,87 @@
+{
+  "config": {
+    "flow_title": "{name}",
+    "step": {
+      "user": {
+        "title": "Grabadores encontrados",
+        "description": "Se han encontrado estos en tu red. Elige el tuyo.",
+        "data": {
+          "host": "Grabador"
+        }
+      },
+      "manual": {
+        "title": "Dirección del grabador",
+        "description": "No se ha encontrado ningún grabador, o quieres introducir la dirección tú mismo. Comprueba que esté encendido y en la misma red que Home Assistant. La dirección aparece en tu router y en los ajustes de red del grabador.",
+        "data": {
+          "host": "Dirección (por ejemplo 192.168.1.50)"
+        }
+      },
+      "password": {
+        "title": "Contraseña del grabador",
+        "description": "Grabador: {host}\n\nEs la contraseña del propio grabador, **no** la de tu cuenta de EseeCloud. El nombre de usuario es casi siempre admin. Déjala vacía si el grabador no tiene contraseña.",
+        "data": {
+          "password": "Contraseña del dispositivo",
+          "username": "Nombre de usuario"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Se necesita una contraseña nueva",
+        "description": "El grabador ({host}) ya no acepta la contraseña guardada. Introduce la nueva contraseña del dispositivo.",
+        "data": {
+          "password": "Device password"
+        }
+      },
+      "reconfigure": {
+        "title": "Cambiar el grabador",
+        "description": "Si el grabador tiene una dirección o una contraseña nueva.",
+        "data": {
+          "host": "Dirección",
+          "password": "Device password"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "No se puede acceder al grabador en esta dirección. Comprueba la dirección y que esté encendido.",
+      "invalid_auth": "Contraseña incorrecta. Se necesita la del grabador, no la de la cuenta de EseeCloud.",
+      "not_supported": "Este dispositivo responde, pero su tipo no es compatible.",
+      "no_cameras": "No hay ninguna cámara emparejada con el grabador."
+    },
+    "abort": {
+      "already_configured": "Este grabador ya está configurado.",
+      "already_in_progress": "Este grabador ya se está configurando.",
+      "not_supported": "Este dispositivo no es un grabador compatible.",
+      "wrong_recorder": "Hay otro grabador en esta dirección.",
+      "reauth_successful": "Se ha guardado la contraseña nueva.",
+      "reconfigure_successful": "Se ha guardado el cambio."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Calidad de imagen",
+        "data": {
+          "image_quality": "Imagen fija",
+          "live_quality": "Vídeo en directo",
+          "h264": "Convertir el vídeo en directo para que funcione en cualquier teléfono"
+        },
+        "data_description": {
+          "live_quality": "La calidad alta tarda más en empezar y consume más procesador.",
+          "h264": "Desactívalo solo si todos tus dispositivos reproducen vídeo H.265."
+        }
+      }
+    }
+  },
+  "selector": {
+    "quality": {
+      "options": {
+        "hd": "Alta (HD)",
+        "sd": "Económica (SD)"
+      }
+    },
+    "recorder": {
+      "options": {
+        "manual": "Introducir la dirección yo mismo"
+      }
+    }
+  }
+}

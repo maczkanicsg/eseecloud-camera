@@ -18,7 +18,7 @@
       },
       "password": {
         "title": "Password of the recorder",
-        "description": "Recorder: {host}\n\nThis is the device password of the recorder itself, **not** the password of your Eseecloud account. The user name is almost always admin. Leave it empty if the recorder has no password.",
+        "description": "Recorder: {host}\n\nThis is the device password of the recorder itself, **not** the password of your EseeCloud account. The user name is almost always admin. Leave it empty if the recorder has no password.",
         "data": {
           "password": "Device password",
           "username": "User name"
@@ -42,7 +42,7 @@
     },
     "error": {
       "cannot_connect": "Cannot reach the recorder at this address. Check the address and that it is switched on.",
-      "invalid_auth": "Wrong password. The device password of the recorder is needed, not that of the Eseecloud account.",
+      "invalid_auth": "Wrong password. The device password of the recorder is needed, not that of the EseeCloud account.",
       "not_supported": "This device answers, but its type is not supported.",
       "no_cameras": "No camera is paired with the recorder."
     },

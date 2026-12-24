@@ -1,0 +1,87 @@
+{
+  "config": {
+    "flow_title": "{name}",
+    "step": {
+      "user": {
+        "title": "Gravadores encontrados",
+        "description": "Estes foram encontrados na sua rede. Escolha o seu.",
+        "data": {
+          "host": "Gravador"
+        }
+      },
+      "manual": {
+        "title": "Endereço do gravador",
+        "description": "Nenhum gravador foi encontrado, ou prefere introduzir o endereço. Verifique se está ligado e na mesma rede que o Home Assistant. O endereço aparece no router e nas definições de rede do gravador.",
+        "data": {
+          "host": "Endereço (por exemplo 192.168.1.50)"
+        }
+      },
+      "password": {
+        "title": "Palavra-passe do gravador",
+        "description": "Gravador: {host}\n\nÉ a palavra-passe do próprio gravador, **não** a da sua conta EseeCloud. O nome de utilizador é quase sempre admin. Deixe vazio se o gravador não tiver palavra-passe.",
+        "data": {
+          "password": "Palavra-passe do dispositivo",
+          "username": "Nome de utilizador"
+        }
+      },
+      "reauth_confirm": {
+        "title": "É necessária uma nova palavra-passe",
+        "description": "O gravador ({host}) já não aceita a palavra-passe guardada. Introduza a nova palavra-passe do dispositivo.",
+        "data": {
+          "password": "Device password"
+        }
+      },
+      "reconfigure": {
+        "title": "Alterar o gravador",
+        "description": "Se o gravador tiver um novo endereço ou uma nova palavra-passe.",
+        "data": {
+          "host": "Endereço",
+          "password": "Device password"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Não é possível contactar o gravador neste endereço. Verifique o endereço e se está ligado.",
+      "invalid_auth": "Palavra-passe errada. É necessária a do gravador, não a da conta EseeCloud.",
+      "not_supported": "Este dispositivo responde, mas o tipo não é suportado.",
+      "no_cameras": "Nenhuma câmara está emparelhada com o gravador."
+    },
+    "abort": {
+      "already_configured": "Este gravador já está configurado.",
+      "already_in_progress": "Este gravador já está a ser configurado.",
+      "not_supported": "Este dispositivo não é um gravador suportado.",
+      "wrong_recorder": "Existe outro gravador neste endereço.",
+      "reauth_successful": "A nova palavra-passe foi guardada.",
+      "reconfigure_successful": "A alteração foi guardada."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Qualidade da imagem",
+        "data": {
+          "image_quality": "Imagem fixa",
+          "live_quality": "Vídeo em direto",
+          "h264": "Converter o vídeo em direto para funcionar em qualquer telemóvel"
+        },
+        "data_description": {
+          "live_quality": "A qualidade alta demora mais a começar e exige mais processador.",
+          "h264": "Desligue apenas se todos os seus dispositivos reproduzirem vídeo H.265."
+        }
+      }
+    }
+  },
+  "selector": {
+    "quality": {
+      "options": {
+        "hd": "Alta (HD)",
+        "sd": "Económica (SD)"
+      }
+    },
+    "recorder": {
+      "options": {
+        "manual": "Introduzir o endereço"
+      }
+    }
+  }
+}

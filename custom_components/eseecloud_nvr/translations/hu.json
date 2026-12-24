@@ -18,7 +18,7 @@
       },
       "password": {
         "title": "A rögzítő jelszava",
-        "description": "Rögzítő: {host}\n\nEz a rögzítő saját eszközjelszava, **nem** az Eseecloud-fiókod jelszava. A felhasználónév szinte mindig admin. Ha a rögzítőnek nincs jelszava, hagyd üresen.",
+        "description": "Rögzítő: {host}\n\nEz a rögzítő saját eszközjelszava, **nem** az EseeCloud-fiókod jelszava. A felhasználónév szinte mindig admin. Ha a rögzítőnek nincs jelszava, hagyd üresen.",
         "data": {
           "password": "Eszközjelszó",
           "username": "Felhasználónév"
@@ -42,7 +42,7 @@
     },
     "error": {
       "cannot_connect": "Nem érem el a rögzítőt ezen a címen. Ellenőrizd a címet, és hogy be van-e kapcsolva.",
-      "invalid_auth": "Rossz a jelszó. A rögzítő eszközjelszava kell, nem az Eseecloud-fióké.",
+      "invalid_auth": "Rossz a jelszó. A rögzítő eszközjelszava kell, nem az EseeCloud-fióké.",
       "not_supported": "Ez az eszköz válaszol, de nem ismerem ezt a típust.",
       "no_cameras": "A rögzítőhöz nincs kamera párosítva."
     },

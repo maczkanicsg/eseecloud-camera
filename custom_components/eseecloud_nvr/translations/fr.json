@@ -1,0 +1,87 @@
+{
+  "config": {
+    "flow_title": "{name}",
+    "step": {
+      "user": {
+        "title": "Enregistreurs trouvés",
+        "description": "Voici ceux trouvés sur votre réseau. Choisissez le vôtre.",
+        "data": {
+          "host": "Enregistreur"
+        }
+      },
+      "manual": {
+        "title": "Adresse de l'enregistreur",
+        "description": "Aucun enregistreur n'a été trouvé, ou vous souhaitez saisir son adresse vous-même. Vérifiez qu'il est allumé et sur le même réseau que Home Assistant. Son adresse figure dans votre routeur et dans les réglages réseau de l'enregistreur.",
+        "data": {
+          "host": "Adresse (par exemple 192.168.1.50)"
+        }
+      },
+      "password": {
+        "title": "Mot de passe de l'enregistreur",
+        "description": "Enregistreur : {host}\n\nIl s'agit du mot de passe de l'appareil, **pas** de celui de votre compte EseeCloud. Le nom d'utilisateur est presque toujours admin. Laissez vide si l'enregistreur n'a pas de mot de passe.",
+        "data": {
+          "password": "Mot de passe de l'appareil",
+          "username": "Nom d'utilisateur"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Nouveau mot de passe requis",
+        "description": "L'enregistreur ({host}) n'accepte plus le mot de passe enregistré. Saisissez le nouveau mot de passe de l'appareil.",
+        "data": {
+          "password": "Device password"
+        }
+      },
+      "reconfigure": {
+        "title": "Modifier l'enregistreur",
+        "description": "À utiliser si l'enregistreur a une nouvelle adresse ou un nouveau mot de passe.",
+        "data": {
+          "host": "Adresse",
+          "password": "Device password"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "L'enregistreur est injoignable à cette adresse. Vérifiez l'adresse et qu'il est allumé.",
+      "invalid_auth": "Mot de passe incorrect. Il faut celui de l'enregistreur, pas celui du compte EseeCloud.",
+      "not_supported": "Cet appareil répond, mais son type n'est pas pris en charge.",
+      "no_cameras": "Aucune caméra n'est associée à l'enregistreur."
+    },
+    "abort": {
+      "already_configured": "Cet enregistreur est déjà configuré.",
+      "already_in_progress": "Cet enregistreur est en cours de configuration.",
+      "not_supported": "Cet appareil n'est pas un enregistreur pris en charge.",
+      "wrong_recorder": "Un autre enregistreur se trouve à cette adresse.",
+      "reauth_successful": "Le nouveau mot de passe a été enregistré.",
+      "reconfigure_successful": "La modification a été enregistrée."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Qualité d'image",
+        "data": {
+          "image_quality": "Image fixe",
+          "live_quality": "Vidéo en direct",
+          "h264": "Convertir la vidéo en direct pour tous les téléphones"
+        },
+        "data_description": {
+          "live_quality": "La haute qualité démarre plus lentement et demande plus de puissance.",
+          "h264": "À désactiver uniquement si tous vos appareils lisent la vidéo H.265."
+        }
+      }
+    }
+  },
+  "selector": {
+    "quality": {
+      "options": {
+        "hd": "Haute (HD)",
+        "sd": "Économique (SD)"
+      }
+    },
+    "recorder": {
+      "options": {
+        "manual": "Saisir l'adresse moi-même"
+      }
+    }
+  }
+}

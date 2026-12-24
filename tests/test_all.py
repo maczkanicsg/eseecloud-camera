@@ -12,7 +12,7 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.service_info.dhcp import DhcpServiceInfo
 
-from custom_components.eseecloud_nvr import config_flow, coordinator, video
+from custom_components.eseecloud_nvr import config_flow, coordinator, netsdk, video
 from custom_components.eseecloud_nvr.const import DOMAIN
 from custom_components.eseecloud_nvr.kp2p import (
     Kp2pAuthError,
@@ -254,7 +254,7 @@ async def test_setup_dialog(hass, nvr):
         flow = await step(flow["flow_id"], {"password": "rossz", "username": "admin"})
         assert flow["errors"] == {"base": "invalid_auth"}
         flow = await step(flow["flow_id"], {"password": PASSWORD, "username": "admin"})
-        assert flow["type"] == "create_entry" and flow["title"] == "Eseecloud K8510-W"
+        assert flow["type"] == "create_entry" and flow["title"] == "EseeCloud K8510-W"
         assert flow["result"].data["host"] == "127.0.0.1"
         # the same recorder cannot be added twice; with nothing found the address is asked for
         flow = await hass.config_entries.flow.async_init(DOMAIN, context={"source": "user"})
@@ -325,8 +325,13 @@ def test_versions_and_texts_agree():
             return {k for name in value for k in keys(value[name], f"{path}/{name}")}
         return {path}
 
-    hu, en = (json.loads((here / f"translations/{n}.json").read_text()) for n in ("hu", "en"))
-    assert keys(hu) == keys(en)
+    files = {p.stem: json.loads(p.read_text()) for p in (here / "translations").glob("*.json")}
+    assert len(files) == 12
+    for language, texts in files.items():
+        assert keys(texts) == keys(files["en"]), language
+    assert netsdk.default_name("CAM3", "es-419") == "Cámara 3"
+    assert netsdk.default_name("CAM3", "sv") == "Camera 3"
+    assert netsdk.default_name("Garage", "hu") == "Garage"
 
 
 async def test_recorder_without_password(hass, nvr):

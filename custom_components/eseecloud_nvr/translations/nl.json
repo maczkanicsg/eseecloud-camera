@@ -1,0 +1,87 @@
+{
+  "config": {
+    "flow_title": "{name}",
+    "step": {
+      "user": {
+        "title": "Gevonden recorders",
+        "description": "Deze zijn in je netwerk gevonden. Kies de jouwe.",
+        "data": {
+          "host": "Recorder"
+        }
+      },
+      "manual": {
+        "title": "Adres van de recorder",
+        "description": "Er is geen recorder gevonden, of je wilt het adres zelf invoeren. Controleer of hij aanstaat en in hetzelfde netwerk zit als Home Assistant. Het adres staat in je router en in de netwerkinstellingen van de recorder.",
+        "data": {
+          "host": "Adres (bijvoorbeeld 192.168.1.50)"
+        }
+      },
+      "password": {
+        "title": "Wachtwoord van de recorder",
+        "description": "Recorder: {host}\n\nDit is het apparaatwachtwoord van de recorder zelf, **niet** het wachtwoord van je EseeCloud-account. De gebruikersnaam is bijna altijd admin. Laat het leeg als de recorder geen wachtwoord heeft.",
+        "data": {
+          "password": "Apparaatwachtwoord",
+          "username": "Gebruikersnaam"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Nieuw wachtwoord nodig",
+        "description": "De recorder ({host}) accepteert het opgeslagen wachtwoord niet meer. Voer het nieuwe apparaatwachtwoord in.",
+        "data": {
+          "password": "Device password"
+        }
+      },
+      "reconfigure": {
+        "title": "Recorder wijzigen",
+        "description": "Als de recorder een nieuw adres of een nieuw wachtwoord heeft.",
+        "data": {
+          "host": "Adres",
+          "password": "Device password"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "De recorder is op dit adres niet bereikbaar. Controleer het adres en of hij aanstaat.",
+      "invalid_auth": "Verkeerd wachtwoord. Je hebt het wachtwoord van de recorder nodig, niet dat van het EseeCloud-account.",
+      "not_supported": "Dit apparaat antwoordt, maar het type wordt niet ondersteund.",
+      "no_cameras": "Er is geen camera aan de recorder gekoppeld."
+    },
+    "abort": {
+      "already_configured": "Deze recorder is al ingesteld.",
+      "already_in_progress": "Deze recorder wordt al ingesteld.",
+      "not_supported": "Dit apparaat is geen ondersteunde recorder.",
+      "wrong_recorder": "Op dit adres zit een andere recorder.",
+      "reauth_successful": "Het nieuwe wachtwoord is opgeslagen.",
+      "reconfigure_successful": "De wijziging is opgeslagen."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Beeldkwaliteit",
+        "data": {
+          "image_quality": "Stilstaand beeld",
+          "live_quality": "Livevideo",
+          "h264": "Livevideo omzetten zodat elke telefoon het kan afspelen"
+        },
+        "data_description": {
+          "live_quality": "Hoge kwaliteit start langzamer en vraagt meer rekenkracht.",
+          "h264": "Zet dit alleen uit als al je apparaten H.265-video kunnen afspelen."
+        }
+      }
+    }
+  },
+  "selector": {
+    "quality": {
+      "options": {
+        "hd": "Hoog (HD)",
+        "sd": "Zuinig (SD)"
+      }
+    },
+    "recorder": {
+      "options": {
+        "manual": "Ik voer het adres zelf in"
+      }
+    }
+  }
+}
