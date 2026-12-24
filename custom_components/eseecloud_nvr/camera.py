@@ -10,7 +10,7 @@ from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
-from .const import ATTR_IMAGE_TIME, DOMAIN, MANUFACTURER
+from .const import ATTR_IMAGE_TIME, ATTR_PREVIEW_TIME, DOMAIN, MANUFACTURER, PREVIEW_WIDTH
 from .coordinator import NvrCoordinator, NvrEntry
 from .netsdk import CameraInfo, default_name
 
@@ -34,7 +34,7 @@ class NvrCamera(CoordinatorEntity[NvrCoordinator], Camera):
     _attr_name = None
     _attr_supported_features = CameraEntityFeature.STREAM
     _attr_brand = MANUFACTURER
-    _unrecorded_attributes = frozenset({ATTR_IMAGE_TIME})
+    _unrecorded_attributes = frozenset({ATTR_IMAGE_TIME, ATTR_PREVIEW_TIME})
 
     def __init__(self, coordinator: NvrCoordinator, camera: CameraInfo, name: str) -> None:
         CoordinatorEntity.__init__(self, coordinator)
@@ -66,15 +66,21 @@ class NvrCamera(CoordinatorEntity[NvrCoordinator], Camera):
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
-        """Return when the still image was taken."""
-        taken = self.coordinator.images.taken(self._channel)
-        return {ATTR_IMAGE_TIME: taken.isoformat(timespec="seconds") if taken else None}
+        """Return when the still images were taken."""
+        images = self.coordinator.images
+        final = images.taken(self._channel)
+        small = images.taken(self._channel, preview=True)
+        return {
+            ATTR_IMAGE_TIME: final.isoformat(timespec="seconds") if final else None,
+            ATTR_PREVIEW_TIME: small.isoformat(timespec="seconds") if small else None,
+        }
 
     async def async_camera_image(
         self, width: int | None = None, height: int | None = None
     ) -> bytes | None:
-        """Return the still image."""
-        return await self.coordinator.images.get(self._channel)
+        """Return the still image: at once and small if that is enough, else the final one."""
+        preview = width is not None and width <= PREVIEW_WIDTH
+        return await self.coordinator.images.get(self._channel, preview=preview)
 
     async def stream_source(self) -> str | None:
         """Return the local address of the live video."""

@@ -10,7 +10,7 @@ import asyncio
 import secrets
 import struct
 from collections.abc import AsyncIterator
-from contextlib import suppress
+from contextlib import aclosing, suppress
 from dataclasses import dataclass
 
 from aiohttp import ClientError, ClientSession, ClientWebSocketResponse, ClientWSTimeout, WSMsgType
@@ -77,7 +77,11 @@ async def probe(session: ClientSession, host: str, port: int, wait: float = 3.0)
 
 
 class LiveStream:
-    """One video connection: `async with LiveStream(...) as s: async for frame in s.frames()`."""
+    """One video connection.
+
+    Live video: `async with LiveStream(..., channel, stream) as s: async for frame in s.frames()`.
+    Still pictures: leave the channel out, then call `picture()` for camera after camera.
+    """
 
     def __init__(
         self,
@@ -86,8 +90,8 @@ class LiveStream:
         port: int,
         username: str,
         password: str,
-        channel: int,
-        stream: int,
+        channel: int | None = None,
+        stream: int = 0,
         *,
         wait: float = 8.0,
     ) -> None:
@@ -167,12 +171,8 @@ class LiveStream:
                 await self._api(API_LOGIN, self._login)
                 if result := await self._wait_api(API_LOGIN_OK):
                     raise Kp2pAuthError(f"login refused ({result})")
-                await self._api(
-                    API_LIVE, struct.pack("<III", self._channel, self._stream, LIVE_START)
-                )
-                self._live = True
-                if result := await self._wait_api(API_LIVE_OK):
-                    raise Kp2pBusyError(f"no free slot ({result})")
+                if self._channel is not None:
+                    await self._start()
         except (TimeoutError, ClientError, OSError, ValueError) as err:
             await self.close()
             raise Kp2pError(f"cannot connect: {type(err).__name__}") from err
@@ -184,6 +184,35 @@ class LiveStream:
 
     async def __aexit__(self, *_: object) -> None:
         await self.close()
+
+    async def _start(self) -> None:
+        self._live = True
+        await self._api(API_LIVE, struct.pack("<III", self._channel, self._stream, LIVE_START))
+        if result := await self._wait_api(API_LIVE_OK):
+            raise Kp2pBusyError(f"no free slot ({result})")
+
+    async def _stop(self) -> None:
+        await self._api(API_LIVE, struct.pack("<III", self._channel, self._stream, LIVE_STOP))
+        self._live = False
+        if self._stream == 0:  # HD has a single slot: give the recorder a moment to free it
+            await asyncio.sleep(0.05)
+
+    async def picture(self, channel: int, stream: int) -> Frame:
+        """Return one key picture. The recorder has it ready, so this takes milliseconds."""
+        self._channel, self._stream = channel, stream
+        try:
+            async with asyncio.timeout(self._wait):
+                try:
+                    await self._start()
+                    async with aclosing(self.frames()) as frames:
+                        async for frame in frames:
+                            if frame.key:
+                                return frame
+                finally:
+                    await self._stop()
+        except (TimeoutError, ClientError, OSError) as err:
+            raise Kp2pError(f"no picture: {type(err).__name__}") from err
+        raise Kp2pError("no picture")
 
     async def _keepalive(self) -> None:
         with suppress(ClientError, OSError):
@@ -254,10 +283,7 @@ class LiveStream:
         with suppress(TimeoutError, ClientError, OSError):
             async with asyncio.timeout(1.5):
                 if self._live and not ws.closed:
-                    await self._api(
-                        API_LIVE, struct.pack("<III", self._channel, self._stream, LIVE_STOP)
-                    )
-                    await asyncio.sleep(0.1)
+                    await self._stop()
                 await ws.close()
         self._ws = None
         self._live = False

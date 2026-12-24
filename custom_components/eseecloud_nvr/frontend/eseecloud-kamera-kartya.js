@@ -6,11 +6,15 @@
  *     - entity: camera.kamera_1
  *       name: Udvar        # optional
  *
- * Shows still images and renews them while the card is visible. A tap opens the live video.
+ * Shows a small picture at once, then the HD one over it, and renews it while the card is visible.
+ * A tap opens the live video.
  */
 const TYPE = "eseecloud-kamera-kartya";
 const PLATFORM = "eseecloud_nvr";
 const RENEW_AFTER = 28; // seconds
+const QUICK_AFTER = 45; // an older picture is first replaced by a small, quick one
+const SMALL = "&width=800&height=448";
+const LAST = new Map(); // entity -> last picture, so that a card that is opened again is never empty
 const TEXTS = {
   hu: {
     title: "Kamerák (Eseecloud)", about: "A kiválasztott kamerák képe. Koppintásra élőkép.",
@@ -107,6 +111,8 @@ class EseecloudCameraCard extends HTMLElement {
       tile.root.addEventListener("click", () => this.dispatchEvent(new CustomEvent("hass-more-info",
         { bubbles: true, composed: true, detail: { entityId: camera.entity } })));
       grid.append(tile.root);
+      const last = LAST.get(camera.entity);
+      if (last) this._show(tile, el("img", { alt: "", src: URL.createObjectURL(last) }));
       return tile;
     });
     this.shadowRoot.replaceChildren(style, grid);
@@ -124,30 +130,44 @@ class EseecloudCameraCard extends HTMLElement {
       const online = state && state.state !== "unavailable";
       tile.root.classList.toggle("off", !online);
       tile.note.textContent = !state ? t.missing : !online ? t.offline : tile.img ? "" : t.loading;
-      const taken = state?.attributes?.image_time;
+      const final = state?.attributes?.image_time;
+      const taken = [final, state?.attributes?.preview_time].filter(Boolean).sort().pop();
       const age = taken ? Math.max(0, Math.round((Date.now() - Date.parse(taken)) / 1000)) : null;
       tile.age.textContent = !online || age === null || !tile.img ? "" : age < 5 ? t.now : age < 60 ? t.sec(age) : age < 3600 ? t.min(Math.floor(age / 60)) : t.hour(Math.floor(age / 3600));
       tile.age.classList.toggle("old", age > 600);
-      if (visible && online && !tile.busy && Date.now() >= tile.next && (!tile.img || taken !== tile.shown || age === null || age > RENEW_AFTER)) this._load(tile, taken);
+      if (visible && online && !tile.busy && Date.now() >= tile.next && (!tile.img || final !== tile.shown || age === null || age > RENEW_AFTER))
+        this._renew(tile, !tile.img || age === null || age > QUICK_AFTER);
     }
   }
 
-  async _load(tile, taken) {
+  async _renew(tile, quick) {
     tile.busy = true;
-    try {
-      const response = await this._hass.fetchWithAuth(`/api/camera_proxy/${tile.camera.entity}?t=${Date.now()}`);
-      if (!response.ok) throw new Error(String(response.status));
-      const url = URL.createObjectURL(await response.blob());
-      const img = el("img", { alt: "" });
-      const ready = await new Promise((done) => { img.onload = () => done(true); img.onerror = () => done(false); img.src = url; });
-      if (!ready || !this._tiles.includes(tile)) { URL.revokeObjectURL(url); return; }
-      if (tile.img) tile.img.replaceWith(img); else tile.root.prepend(img);
-      if (tile.url) URL.revokeObjectURL(tile.url);
-      Object.assign(tile, { img, url, next: Date.now() + 3000 });
-      // the answer may be newer than the state we had when we asked
-      tile.shown = this._hass.states[tile.camera.entity]?.attributes?.image_time ?? taken;
-    } catch { tile.next = Date.now() + 10000; } finally { tile.busy = false; }
+    if (quick && await this._load(tile, SMALL)) this._update();
+    const good = await this._load(tile, "");
+    if (good) tile.shown = this._hass.states[tile.camera.entity]?.attributes?.image_time;
+    tile.next = Date.now() + (good ? 3000 : 10000);
+    tile.busy = false;
     this._update();
+  }
+
+  async _load(tile, size) {
+    try {
+      const response = await this._hass.fetchWithAuth(`/api/camera_proxy/${tile.camera.entity}?t=${Date.now()}${size}`);
+      if (!response.ok) return false;
+      const blob = await response.blob();
+      const img = el("img", { alt: "" });
+      const ready = await new Promise((done) => { img.onload = () => done(true); img.onerror = () => done(false); img.src = URL.createObjectURL(blob); });
+      if (!ready || !this._tiles.includes(tile)) { URL.revokeObjectURL(img.src); return false; }
+      LAST.set(tile.camera.entity, blob);
+      this._show(tile, img);
+      return true;
+    } catch { return false; }
+  }
+
+  _show(tile, img) {
+    if (tile.img) tile.img.replaceWith(img); else tile.root.prepend(img);
+    if (tile.url) URL.revokeObjectURL(tile.url);
+    Object.assign(tile, { img, url: img.src });
   }
 }
 

@@ -6,15 +6,25 @@ import asyncio
 import logging
 import time
 from collections.abc import Callable
-from contextlib import suppress
+from contextlib import nullcontext, suppress
+from dataclasses import dataclass
 from datetime import UTC, datetime
 
-from .const import BUSY_PAUSE, IMAGE_FRESH, IMAGE_PAUSE, IMAGE_WAIT
-from .kp2p import Kp2pBusyError, Kp2pError, LiveStream
+from .const import (
+    BUSY_PAUSE,
+    IMAGE_FRESH,
+    IMAGE_LINGER,
+    IMAGE_PAUSE,
+    IMAGE_WAIT,
+    QUALITY_SD,
+    STREAM_IDS,
+)
+from .kp2p import Frame, Kp2pBusyError, Kp2pError, LiveStream
 
 _LOGGER = logging.getLogger(__name__)
 
 type OpenStream = Callable[[int], LiveStream]
+_PREVIEW = STREAM_IDS[QUALITY_SD]
 _QUIET = ("-hide_banner", "-loglevel", "error", "-nostdin")
 
 
@@ -39,23 +49,42 @@ async def _to_jpeg(ffmpeg: str, codec: str, picture: bytes) -> bytes:
     return image
 
 
+type _Job = tuple[int, int]  # channel, stream
+
+
+@dataclass(frozen=True, slots=True)
+class _Image:
+    data: bytes
+    clock: float
+    taken: datetime
+
+
 class Images:
-    """Keeps the last still image of each camera; asks the recorder for one at a time."""
+    """Keeps the last still images of each camera: a small, quick one and the final one.
+
+    All pictures come through one connection, camera after camera, the small ones first.
+    """
 
     def __init__(
         self,
         ffmpeg: str,
-        open_stream: OpenStream,
+        connect: Callable[[], LiveStream],
         create_task: Callable[..., asyncio.Task[None]],
+        final: int,
     ) -> None:
         self._ffmpeg = ffmpeg
-        self._open = open_stream
+        self._connect = connect
         self._create_task = create_task
-        self._lock = asyncio.Lock()
-        self._tasks: dict[int, asyncio.Task[None]] = {}
-        self._images: dict[int, tuple[bytes, float, datetime]] = {}
+        self._final = final  # the stream of the final image
+        self._images: dict[_Job, _Image] = {}
+        self._jobs: dict[_Job, asyncio.Future[None]] = {}  # asked for, not finished
+        self._waiting: list[_Job] = []  # asked for, not fetched
+        self._rest_until: dict[_Job, float] = {}
+        self._more = asyncio.Event()
+        self._worker: asyncio.Task[None] | None = None
+        self._converters = asyncio.Semaphore(2)
         self._listeners: dict[int, Callable[[], None]] = {}
-        self._next_allowed = 0.0
+        self._next_connection = 0.0
         self.last_error: str | None = None
 
     def listen(self, channel: int, update: Callable[[], None]) -> Callable[[], None]:
@@ -64,58 +93,110 @@ class Images:
         return lambda: self._listeners.pop(channel, None) and None
 
     def age(self, channel: int) -> float:
-        """Return the age of the last image in seconds."""
-        image = self._images.get(channel)
-        return time.monotonic() - image[1] if image else float("inf")
+        """Return the age of the final image in seconds."""
+        image = self._images.get((channel, self._final))
+        return time.monotonic() - image.clock if image else float("inf")
 
-    def taken(self, channel: int) -> datetime | None:
-        """Return when the last image was taken."""
-        image = self._images.get(channel)
-        return image[2] if image else None
+    def taken(self, channel: int, *, preview: bool = False) -> datetime | None:
+        """Return when the image was taken."""
+        image = self._images.get((channel, _PREVIEW if preview else self._final))
+        return image.taken if image else None
 
-    def refresh(self, channel: int) -> asyncio.Task[None]:
-        """Start a new image unless one is under way already."""
-        task = self._tasks.get(channel)
-        if task is None or task.done():
-            task = self._create_task(self._fetch(channel), f"eseecloud_nvr image {channel}")
-            self._tasks[channel] = task
-        return task
+    def refresh(self, channel: int, *, preview: bool = False) -> asyncio.Future[None]:
+        """Ask for a new image unless one is on its way already."""
+        job = (channel, _PREVIEW if preview else self._final)
+        if job not in self._jobs:
+            self._jobs[job] = asyncio.get_running_loop().create_future()
+            self._waiting.append(job)
+            self._more.set()
+            if self._worker is None or self._worker.done():
+                self._worker = self._create_task(self._work(), "eseecloud_nvr images")
+        return self._jobs[job]
 
-    async def get(self, channel: int) -> bytes | None:
+    async def get(self, channel: int, *, preview: bool = False) -> bytes | None:
         """Return a fresh image, or the last one if the recorder is slow or busy."""
         if self.age(channel) > IMAGE_FRESH:
-            await asyncio.wait({self.refresh(channel)}, timeout=IMAGE_WAIT)
-        image = self._images.get(channel)
-        return image[0] if image else None
+            await asyncio.wait({self.refresh(channel, preview=preview)}, timeout=IMAGE_WAIT)
+        final = self._images.get((channel, self._final))
+        small = self._images.get((channel, _PREVIEW))
+        if final and small and self.age(channel) > IMAGE_FRESH and small.clock > final.clock:
+            final = small
+        image = final or small
+        return image.data if image else None
 
-    async def _fetch(self, channel: int) -> None:
-        async with self._lock:
-            pause = self._next_allowed - time.monotonic()
-            if pause > IMAGE_WAIT:
-                return  # the recorder said "busy" a moment ago: leave it alone
-            await asyncio.sleep(max(pause, 0))
-            rest = IMAGE_PAUSE
-            try:
-                async with asyncio.timeout(20):
-                    async with self._open(channel) as stream:
-                        async for frame in stream.frames():
-                            if frame.key:
+    def _done(self, job: _Job) -> None:
+        if (asked := self._jobs.pop(job, None)) and not asked.done():
+            asked.set_result(None)
+
+    def _failed(self, channel: int, err: Exception) -> None:
+        self.last_error = str(err) or type(err).__name__
+        _LOGGER.debug("Channel %s: no image (%s)", channel + 1, self.last_error)
+
+    async def _next_job(self) -> _Job | None:
+        """Return the next picture to fetch, the small ones first; None after a quiet moment."""
+        if not self._waiting:
+            self._more.clear()
+            with suppress(TimeoutError):
+                async with asyncio.timeout(IMAGE_LINGER):
+                    await self._more.wait()
+        return min(self._waiting, key=lambda job: job[1] != _PREVIEW, default=None)
+
+    async def _work(self) -> None:
+        """Fetch pictures until nobody wants any more."""
+        try:
+            while self._waiting:
+                await asyncio.sleep(max(self._next_connection - time.monotonic(), 0))
+                served = 0
+                try:
+                    async with self._connect() as line:
+                        while job := await self._next_job():
+                            try:
+                                if self._rest_until.get(job, 0) < time.monotonic():
+                                    frame = await line.picture(*job)
+                                    served += 1
+                                    self._create_task(
+                                        self._convert(job, frame), "eseecloud_nvr image"
+                                    )
+                                else:
+                                    self._done(job)
+                            except Kp2pBusyError as err:
+                                self._rest_until[job] = time.monotonic() + BUSY_PAUSE
+                                self._failed(job[0], err)
+                                self._done(job)
+                            except Kp2pError as err:
+                                if served:  # it may only be this connection: try a new one
+                                    break
+                                self._failed(job[0], err)
+                                self._done(job)
+                                self._waiting.remove(job)
                                 break
+                            self._waiting.remove(job)
+                except (Kp2pError, TimeoutError, OSError) as err:  # no connection at all
+                    for job in self._waiting:
+                        self._failed(job[0], err)
+                        self._done(job)
+                    self._waiting.clear()
+                finally:
+                    self._next_connection = time.monotonic() + IMAGE_PAUSE
+        finally:
+            for job in self._waiting:
+                self._done(job)
+            self._waiting.clear()
+
+    async def _convert(self, job: _Job, frame: Frame) -> None:
+        now, taken = time.monotonic(), datetime.now(UTC)
+        try:
+            async with nullcontext() if job[1] == _PREVIEW else self._converters:
                 image = await _to_jpeg(self._ffmpeg, frame.codec, frame.data)
-            except Kp2pBusyError as err:
-                rest = BUSY_PAUSE
-                self.last_error = str(err)
-                _LOGGER.debug("Channel %s: %s", channel + 1, err)
-                return
-            except (Kp2pError, TimeoutError, OSError) as err:
-                self.last_error = str(err) or type(err).__name__
-                _LOGGER.debug("Channel %s: no image (%s)", channel + 1, self.last_error)
-                return
-            finally:
-                self._next_allowed = time.monotonic() + rest
+            _LOGGER.debug("Image %s ready in %.2f s", job, time.monotonic() - now)
             self.last_error = None
-            self._images[channel] = (image, time.monotonic(), datetime.now(UTC))
-        if update := self._listeners.get(channel):
+            self._images[job] = _Image(image, now, taken)
+        except (Kp2pError, TimeoutError, OSError) as err:
+            self._failed(job[0], err)
+            return
+        finally:
+            self._done(job)
+        if update := self._listeners.get(job[0]):
             update()
 
 

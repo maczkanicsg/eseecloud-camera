@@ -1,4 +1,5 @@
 import asyncio
+import io
 import json
 import subprocess
 import time
@@ -23,6 +24,7 @@ from custom_components.eseecloud_nvr.kp2p import (
 from .fake_nvr import PASSWORD
 
 import pytest
+from PIL import Image
 
 
 async def setup(hass, entry, language="hu"):
@@ -34,7 +36,7 @@ async def setup(hass, entry, language="hu"):
 
 def stream(hass, nvr, password=PASSWORD, channel=0):
     session = async_get_clientsession(hass)
-    return LiveStream(session, "127.0.0.1", nvr.port, "admin", password, channel, 0, wait=2)
+    return LiveStream(session, "127.0.0.1", nvr.port, "admin", password, channel, 1, wait=2)
 
 
 async def test_protocol(hass, nvr):
@@ -57,7 +59,7 @@ async def test_protocol(hass, nvr):
         async with stream(hass, nvr, channel=7) as live:
             async for _ in live.frames():
                 pass
-    nvr.busy = True
+    nvr.busy = {1}
     with pytest.raises(Kp2pBusyError):
         async with stream(hass, nvr):
             pass
@@ -71,38 +73,81 @@ async def test_finds_the_cameras_by_itself(hass, nvr, entry):
     cameras = er.async_entries_for_config_entry(er.async_get(hass), entry.entry_id)
     assert sorted(c.entity_id for c in cameras) == [f"camera.kamera_{n}" for n in (1, 2, 3, 4)]
     assert hass.states.get("camera.kamera_2").attributes["friendly_name"] == "Kamera 2"
-    await asyncio.wait(entry.runtime_data.images._tasks.values())
+    await rest(entry)
     # a fifth camera is paired later on: it appears without any setting
     nvr.enabled.add(6)
     await entry.runtime_data.async_refresh()
     await hass.async_block_till_done()
     assert hass.states.get("camera.kamera_7")
-    await asyncio.wait(entry.runtime_data.images._tasks.values())
+    await rest(entry)
     assert await hass.config_entries.async_unload(entry.entry_id)
 
 
-async def test_images_one_at_a_time(hass, nvr, entry):
-    with patch.object(video, "IMAGE_PAUSE", 0.05):
+async def rest(entry):
+    """Wait until no picture is on its way and the picture connection is closed."""
+    images = entry.runtime_data.images
+    while images._jobs or not images._worker or not images._worker.done():
+        await asyncio.sleep(0.02)
+
+
+def width(image):
+    return Image.open(io.BytesIO(image)).width
+
+
+async def test_small_picture_at_once_then_hd(hass, nvr, entry):
+    nvr.enabled = set(range(10))
+    with patch.object(coordinator.NvrCoordinator, "_refresh_old"):
         await setup(hass, entry)
-        names = [f"camera.kamera_{n}" for n in (1, 2, 3, 4)]
-        images = await asyncio.gather(*(async_get_image(hass, n) for n in names))
-    assert all(i.content.startswith(b"\xff\xd8") for i in images)
-    assert nvr.most_open == 1
-    assert hass.states.get(names[0]).attributes["image_time"]
+    names = sorted(hass.states.async_entity_ids("camera"))
+    times = {}
+
+    async def viewer(name):
+        started = time.monotonic()
+        small = await async_get_image(hass, name, width=800, height=448)
+        times[name] = time.monotonic() - started
+        final = await async_get_image(hass, name)
+        return width(small.content), width(final.content)
+
+    assert await asyncio.gather(*(viewer(n) for n in names)) == [(640, 1280)] * 10
+    print("small pictures after", [round(t, 2) for t in sorted(times.values())])
+    assert nvr.connections == 1  # ten cameras, twenty pictures, one connection
+    state = hass.states.get(names[0]).attributes
+    assert state["image_time"] >= state["preview_time"]
     before = nvr.lives
     await async_get_image(hass, names[0])  # still fresh: the recorder is not asked again
-    assert nvr.lives == before
+    again = await async_get_image(hass, names[0], width=800, height=448)
+    assert nvr.lives == before and width(again.content) >= 640
+    await rest(entry)
+    assert nvr.open_now == 0 and nvr.stops == nvr.lives
 
 
-async def test_busy_recorder_is_left_alone(hass, nvr, entry):
-    nvr.busy = True
-    await setup(hass, entry)
+async def test_hd_busy_shows_the_small_picture(hass, nvr, entry):
+    nvr.busy = {0}
+    with patch.object(coordinator.NvrCoordinator, "_refresh_old"):
+        await setup(hass, entry)
+    assert width((await async_get_image(hass, "camera.kamera_1", width=800, height=448)).content) == 640
+    assert width((await async_get_image(hass, "camera.kamera_1")).content) == 640
     images = entry.runtime_data.images
-    assert await images.get(1) is None
     assert images.last_error.startswith("no free slot")
-    nvr.busy = False
+    nvr.busy = set()
     lives = nvr.lives
-    assert await images.get(2) is None and nvr.lives == lives  # waits a minute
+    await images.get(0)
+    assert nvr.lives == lives  # HD is left alone for a minute
+
+
+async def test_lost_connection_is_opened_again(hass, nvr, entry):
+    nvr.drop_after = 2
+    with patch.object(coordinator.NvrCoordinator, "_refresh_old"):
+        await setup(hass, entry)
+    names = sorted(hass.states.async_entity_ids("camera"))
+    images = await asyncio.gather(*(async_get_image(hass, n) for n in names))
+    assert [width(i.content) for i in images] == [1280] * 4 and nvr.connections == 2
+    await rest(entry)
+    await nvr.stop()  # the recorder is gone: the last picture stays, nothing hangs
+    entry.runtime_data.images._images.clear()
+    started = time.monotonic()
+    assert await entry.runtime_data.images.get(0) is None
+    assert time.monotonic() - started < 9
 
 
 def look(url):
@@ -124,7 +169,7 @@ def first_picture(source):
 async def test_first_live_picture_is_intact(hass, nvr, entry):
     with patch.object(video.LiveBridge, "LINGER", 0.5):
         await setup(hass, entry)
-        await asyncio.wait(entry.runtime_data.images._tasks.values())
+        await rest(entry)
         url = await async_get_stream_source(hass, "camera.kamera_1")
         got = await hass.async_add_executor_job(first_picture, ["-i", url])
         real = first_picture(["-f", "lavfi", "-i", "testsrc2=s=640x360:r=15"])
@@ -136,7 +181,7 @@ async def test_first_live_picture_is_intact(hass, nvr, entry):
 async def test_live_video(hass, nvr, entry):
     with patch.object(video.LiveBridge, "LINGER", 1.0):
         await setup(hass, entry)
-        await asyncio.wait(entry.runtime_data.images._tasks.values())
+        await rest(entry)
         before = nvr.lives
         url = await async_get_stream_source(hass, "camera.kamera_1")
         assert url.startswith("tcp://127.0.0.1:")
@@ -179,7 +224,7 @@ async def test_any_number_of_cameras(hass, nvr, entry, count):
 async def test_live_video_without_conversion(hass, nvr, entry):
     with patch.object(video.LiveBridge, "LINGER", 0.5):
         await setup(hass, entry)
-        await asyncio.wait(entry.runtime_data.images._tasks.values())
+        await rest(entry)
         hass.config_entries.async_update_entry(entry, options={"h264": False})
         await hass.async_block_till_done()
         url = await async_get_stream_source(hass, "camera.kamera_2")

@@ -94,11 +94,15 @@ class NvrCoordinator(DataUpdateCoordinator[NvrData]):
         self._ffmpeg = get_ffmpeg_manager(hass).binary
         self.images = Images(
             self._ffmpeg,
-            lambda channel: self._stream(channel, OPT_IMAGE_QUALITY, QUALITY_HD),
+            self._connection,
             lambda job, name: entry.async_create_background_task(hass, job, name),
+            self._quality(OPT_IMAGE_QUALITY, QUALITY_HD),
         )
 
-    def _stream(self, channel: int, option: str, default: str) -> LiveStream:
+    def _quality(self, option: str, default: str) -> int:
+        return STREAM_IDS[self.config_entry.options.get(option, default)]
+
+    def _connection(self, channel: int | None = None, stream: int = 0) -> LiveStream:
         data = self.config_entry.data
         return LiveStream(
             async_get_clientsession(self.hass),
@@ -107,7 +111,7 @@ class NvrCoordinator(DataUpdateCoordinator[NvrData]):
             data.get(CONF_USERNAME, DEFAULT_USERNAME),
             data[CONF_PASSWORD],
             channel,
-            STREAM_IDS[self.config_entry.options.get(option, default)],
+            stream,
         )
 
     async def async_live_url(self, channel: int) -> str:
@@ -115,7 +119,7 @@ class NvrCoordinator(DataUpdateCoordinator[NvrData]):
         if channel not in self._bridges:
             self._bridges[channel] = LiveBridge(
                 self._ffmpeg,
-                lambda ch: self._stream(ch, OPT_LIVE_QUALITY, QUALITY_SD),
+                lambda ch: self._connection(ch, self._quality(OPT_LIVE_QUALITY, QUALITY_SD)),
                 channel,
                 self.config_entry.options.get(OPT_H264, True),
             )
@@ -162,19 +166,15 @@ class NvrCoordinator(DataUpdateCoordinator[NvrData]):
             _LOGGER.info("The cameras of the recorder changed, reloading")
             self._known = channels
             self.hass.config_entries.async_schedule_reload(self.config_entry.entry_id)
-        self._refresh_oldest(data)
+        self._refresh_old(data)
         return data
 
-    def _refresh_oldest(self, data: NvrData) -> None:
-        """Without viewers one old image is renewed per poll, so that a card never opens empty."""
-        waiting = [
-            camera.channel
-            for camera in data.cameras
-            if data.online.get(camera.channel)
-            and self.images.age(camera.channel) > IMAGE_IDLE_REFRESH
-        ]
-        if waiting:
-            self.images.refresh(max(waiting, key=self.images.age))
+    def _refresh_old(self, data: NvrData) -> None:
+        """Without viewers the images are renewed now and then, so there is always one to show."""
+        online = [c.channel for c in data.cameras if data.online.get(c.channel)]
+        if any(self.images.age(channel) > IMAGE_IDLE_REFRESH for channel in online):
+            for channel in online:
+                self.images.refresh(channel)
 
     async def _async_relocate(self) -> None:
         """The router may have given the recorder a new address: look for it."""

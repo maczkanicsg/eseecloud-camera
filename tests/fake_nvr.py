@@ -24,12 +24,15 @@ def make_pictures(size="640x360", count=30) -> list[bytes]:
 
 
 class FakeNvr:
-    def __init__(self, pictures: list[bytes]) -> None:
+    def __init__(self, pictures: list[bytes], hd: list[bytes]) -> None:
         self.pictures = pictures
+        self.hd = hd
         self.enabled = {0, 1, 2, 3}
         self.uid = "ABC123"
         self.password = PASSWORD
-        self.busy = False
+        self.busy: set[int] = set()  # streams without a free slot
+        self.drop_after = 0  # close the connection after so many pictures
+        self.connections = 0
         self.open_now = 0
         self.most_open = 0
         self.stops = 0
@@ -64,6 +67,8 @@ class FakeNvr:
         ws = web.WebSocketResponse(autoping=False)
         await ws.prepare(request)
         self.open_now += 1
+        self.connections += 1
+        served = 0
         self.most_open = max(self.most_open, self.open_now)
         sender = None
 
@@ -89,14 +94,14 @@ class FakeNvr:
             for i in range(0, len(packet), 5000):
                 await iot(k.IOT_DATA_PRIO, packet[i : i + 5000])
 
-        async def live(channel):
+        async def live(channel, pictures):
             if channel not in self.enabled:
                 await picture(channel, self.pictures[0], codec=b"H264", fps=0)
                 return
             for number in range(100000):
                 await picture(channel, b"s" * 320, kind=0, codec=b"G711A")
-                index = number % len(self.pictures)
-                await picture(channel, self.pictures[index], kind=2 if index else 1)
+                index = number % len(pictures)
+                await picture(channel, pictures[index], kind=2 if index else 1)
                 await asyncio.sleep(1 / 15)
 
         try:
@@ -114,17 +119,22 @@ class FakeNvr:
                         good = data[56:] == k._field("admin") + k._field(self.password)
                         await api(k.API_LOGIN_OK, 0 if good else -20)
                     elif command == k.API_LIVE:
-                        channel, _, action = struct.unpack_from("<III", data, 56)
+                        channel, stream, action = struct.unpack_from("<III", data, 56)
                         if sender:
                             sender.cancel()
                         if action == k.LIVE_STOP:
                             self.stops += 1
-                        elif self.busy:
+                        elif self.drop_after and served >= self.drop_after:
+                            await ws.close()
+                        elif stream in self.busy:
                             await api(k.API_LIVE_OK, -40)
                         else:
                             self.lives += 1
+                            served += 1
                             await api(k.API_LIVE_OK, 0)
-                            sender = asyncio.create_task(live(channel))
+                            sender = asyncio.create_task(
+                                live(channel, self.pictures if stream else self.hd)
+                            )
         finally:
             if sender:
                 sender.cancel()
