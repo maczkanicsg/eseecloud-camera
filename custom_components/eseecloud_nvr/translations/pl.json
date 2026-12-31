@@ -92,13 +92,19 @@
           "kinds": "O czym powiadamiać?",
           "cameras": "Które kamery?",
           "indoor": "Kamery w domu: tylko osoby",
-          "open": "Strona otwierana po dotknięciu"
+          "open": "Strona otwierana po dotknięciu",
+          "unknown": "Ciche powiadomienie, gdy nikt nie zostanie rozpoznany",
+          "keep": "Jak długo przechowywać zdjęcia z powiadomień?",
+          "keep_all": "Przechowuj też zdjęcia cichych ruchów"
         },
         "data_description": {
           "alerts": "To włącza też rozpoznawanie.",
           "presence": "Osoby, telefony, samochody albo własny przełącznik. Jeśli to nie twój dom, wybierz strefę tego miejsca. Gdy puste, powiadamia zawsze.",
           "indoor": "Przy tych kamerach zwierzę domowe ani samochód za oknem nie wywoła powiadomienia.",
-          "open": "Na przykład /lovelace/kamery. Gdy puste, otworzy się kamera."
+          "open": "Na przykład /lovelace/kamery. Gdy puste, otworzy się kamera.",
+          "unknown": "Gdy coś się porusza, ale nie rozpoznano osoby, przychodzi bezgłośne powiadomienie ze zdjęciem, żebyś mógł sprawdzić samodzielnie.",
+          "keep": "Zostają na tym urządzeniu, nie trafiają do kopii zapasowych i są widoczne na karcie „EseeCloud Camera, ruch”.",
+          "keep_all": "Wtedy zachowywany jest każdy ruch, także gdy ktoś jest w domu lub powiadomienia są wyciszone, aby można było nauczyć tego, co zostało przeoczone. Kamera wewnętrzna zachowa więc zdjęcia domowników. Zobaczy je każdy, kto widzi kamerę w Home Assistant."
         }
       }
     }
@@ -120,6 +126,16 @@
         "person": "Osoba",
         "vehicle": "Pojazd",
         "animal": "Zwierzę"
+      }
+    },
+    "keep": {
+      "options": {
+        "0": "Nie przechowuj",
+        "1": "1 dzień",
+        "3": "3 dni",
+        "7": "1 tydzień",
+        "14": "2 tygodnie",
+        "30": "1 miesiąc"
       }
     }
   },

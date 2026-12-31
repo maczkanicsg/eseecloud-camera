@@ -92,13 +92,19 @@
           "kinds": "Was soll gemeldet werden?",
           "cameras": "Welche Kameras?",
           "indoor": "Kameras im Haus: nur Personen",
-          "open": "Seite, die beim Antippen aufgeht"
+          "open": "Seite, die beim Antippen aufgeht",
+          "unknown": "Stille Meldung, wenn niemand erkannt wird",
+          "keep": "Wie lange werden die Bilder der Meldungen aufbewahrt?",
+          "keep_all": "Auch Bilder stiller Bewegungen aufbewahren"
         },
         "data_description": {
           "alerts": "Das schaltet auch die Erkennung ein.",
           "presence": "Personen, Handys, Autos oder ein eigener Schalter. Für ein Haus, das nicht dein Zuhause ist, wähle dessen Zone. Ist es leer, wird immer gemeldet.",
           "indoor": "Bei diesen gibt es keine Meldung wegen eines Haustiers oder eines Autos vor dem Fenster.",
-          "open": "Zum Beispiel /lovelace/kameras. Ist es leer, geht die Kamera auf."
+          "open": "Zum Beispiel /lovelace/kameras. Ist es leer, geht die Kamera auf.",
+          "unknown": "Wenn sich etwas bewegt, aber keine Person erkannt wird, kommt eine lautlose Meldung mit dem Bild, damit du selbst nachsehen kannst.",
+          "keep": "Sie bleiben auf diesem Gerät, kommen nicht in Backups und sind auf der Karte „EseeCloud Camera, Bewegungen“ zu sehen.",
+          "keep_all": "Dann wird jede Bewegung aufbewahrt, auch wenn jemand zu Hause oder stummgeschaltet ist, damit du beibringen kannst, was übersehen wurde. Eine Innenkamera behält so auch Bilder der Bewohner. Alle, die die Kamera in Home Assistant sehen dürfen, können sie sehen."
         }
       }
     }
@@ -120,6 +126,16 @@
         "person": "Person",
         "vehicle": "Fahrzeug",
         "animal": "Tier"
+      }
+    },
+    "keep": {
+      "options": {
+        "0": "Nicht aufbewahren",
+        "1": "1 Tag",
+        "3": "3 Tage",
+        "7": "1 Woche",
+        "14": "2 Wochen",
+        "30": "1 Monat"
       }
     }
   },

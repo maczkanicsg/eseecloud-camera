@@ -85,3 +85,16 @@ unmute:
   target: *alerts
   fields:
     message: *message
+live_quality:
+  name: Quality of the live video
+  description: >-
+    Offers the live video of a camera in this quality. It goes back to the usual one when nobody
+    watches any more.
+  target: *camera
+  fields:
+    quality:
+      name: Quality
+      description: The sharp one needs much more data and computing.
+      required: true
+      selector:
+        select: {options: [sd, hd]}

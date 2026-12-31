@@ -14,10 +14,12 @@ from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .const import (
     ATTR_IMAGE_TIME,
+    ATTR_LIVE_QUALITY,
     ATTR_POSITIONS,
     ATTR_PREVIEW_TIME,
     MANUFACTURER,
     PREVIEW_WIDTH,
+    STREAM_IDS,
     TURN_MOST,
 )
 from .coordinator import NvrCoordinator, NvrEntry
@@ -47,6 +49,9 @@ async def async_setup_entry(
         },
         "async_turn",
     )
+    actions.async_register_entity_service(
+        "live_quality", {vol.Required("quality"): vol.In(STREAM_IDS)}, "async_live_quality"
+    )
     for action in ("go_to_position", "save_position", "delete_position"):
         actions.async_register_entity_service(
             action, {vol.Required("name"): NAME}, f"async_{action}"
@@ -60,7 +65,9 @@ class NvrCamera(CoordinatorEntity[NvrCoordinator], Camera):
     _attr_name = None
     _attr_supported_features = CameraEntityFeature.STREAM
     _attr_brand = MANUFACTURER
-    _unrecorded_attributes = frozenset({ATTR_IMAGE_TIME, ATTR_PREVIEW_TIME, ATTR_POSITIONS})
+    _unrecorded_attributes = frozenset(
+        {ATTR_IMAGE_TIME, ATTR_PREVIEW_TIME, ATTR_POSITIONS, ATTR_LIVE_QUALITY}
+    )
 
     def __init__(self, coordinator: NvrCoordinator, camera: CameraInfo) -> None:
         CoordinatorEntity.__init__(self, coordinator)
@@ -93,6 +100,7 @@ class NvrCamera(CoordinatorEntity[NvrCoordinator], Camera):
             ATTR_IMAGE_TIME: final.isoformat(timespec="seconds") if final else None,
             ATTR_PREVIEW_TIME: small.isoformat(timespec="seconds") if small else None,
             ATTR_POSITIONS: self.coordinator.turner.positions(self._channel),
+            ATTR_LIVE_QUALITY: self.coordinator.live_quality(self._channel),
         }
 
     async def async_camera_image(
@@ -105,6 +113,15 @@ class NvrCamera(CoordinatorEntity[NvrCoordinator], Camera):
     async def async_turn(self, direction: str, seconds: float) -> None:
         """Turn for so long, or stop."""
         await self.coordinator.turner.turn(self._channel, direction, seconds)
+
+    async def async_live_quality(self, quality: str) -> None:
+        """Offer the live video in this quality while somebody watches."""
+        if quality == self.coordinator.live_quality(self._channel):
+            return
+        await self.coordinator.async_set_live_quality(self._channel, quality)
+        if self.stream:  # this kind of video (HLS) cannot change while it runs
+            await self.stream.stop()
+            self.stream = None
 
     async def async_go_to_position(self, name: str) -> None:
         """Turn to a saved position."""

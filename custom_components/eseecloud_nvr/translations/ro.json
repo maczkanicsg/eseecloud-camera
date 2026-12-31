@@ -92,13 +92,19 @@
           "kinds": "Pentru ce să alerteze?",
           "cameras": "Ce camere?",
           "indoor": "Camere de interior: doar persoane",
-          "open": "Pagina deschisă la atingere"
+          "open": "Pagina deschisă la atingere",
+          "unknown": "Mesaj discret când nu este recunoscut nimeni",
+          "keep": "Cât timp se păstrează imaginile alertelor?",
+          "keep_all": "Păstrează și imaginile mișcărilor fără alertă"
         },
         "data_description": {
           "alerts": "Aceasta pornește și recunoașterea.",
           "presence": "Persoane, telefoane, mașini sau un comutator propriu. Pentru o casă în care nu locuiești, alege zona ei. Dacă e gol, alertează mereu.",
           "indoor": "La acestea, un animal de companie sau o mașină văzută pe geam nu provoacă alerte.",
-          "open": "De exemplu /lovelace/camere. Dacă e gol, se deschide camera."
+          "open": "De exemplu /lovelace/camere. Dacă e gol, se deschide camera.",
+          "unknown": "Dacă se mișcă ceva, dar nu este recunoscută o persoană, sosește o notificare fără sunet, cu imaginea, ca să te uiți singur.",
+          "keep": "Rămân pe acest dispozitiv, nu ajung în copiile de siguranță și se văd pe cardul „EseeCloud Camera, mișcări”.",
+          "keep_all": "Astfel se păstrează fiecare mișcare, chiar dacă este cineva acasă sau alertele sunt oprite, ca să îl poți învăța ce nu a observat. O cameră de interior va păstra deci imagini cu cei care locuiesc acolo. Le vede oricine poate vedea camera în Home Assistant."
         }
       }
     }
@@ -120,6 +126,16 @@
         "person": "Persoană",
         "vehicle": "Vehicul",
         "animal": "Animal"
+      }
+    },
+    "keep": {
+      "options": {
+        "0": "Nu le păstra",
+        "1": "1 zi",
+        "3": "3 zile",
+        "7": "1 săptămână",
+        "14": "2 săptămâni",
+        "30": "1 lună"
       }
     }
   },

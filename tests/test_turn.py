@@ -4,7 +4,7 @@ import time
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 
 from custom_components.eseecloud_nvr import kp2p as k
-from custom_components.eseecloud_nvr import turn, video
+from custom_components.eseecloud_nvr import coordinator, turn, video
 from custom_components.eseecloud_nvr.const import DOMAIN, POSITION_FIRST, POSITIONS_MOST
 
 import pytest
@@ -138,3 +138,119 @@ async def test_a_turn_is_not_a_motion(hass, nvr, entry):
     assert 2 not in motion._still and 2 not in motion.stirs
     assert motion._looked[2] > before and motion._ready[2] > before
     assert motion._quiet_image(2) is None
+
+
+async def test_the_picture_follows(hass, nvr, entry, monkeypatch):
+    """After a turn the old picture does not count, however new it is."""
+    monkeypatch.setattr(video, "IMAGE_OLD", 1.5)
+    monkeypatch.setattr(coordinator, "TURN_SETTLE", 0.3)
+    await setup(hass, entry)
+    nvr_ = entry.runtime_data
+    images = nvr_.images
+    assert await images.get(2) and images.age(2) < 5
+    before = images.taken(2)
+
+    async def memory(channel, after):
+        return [(time.monotonic(), b"small"), (time.monotonic() - 9, b"older")]
+
+    monkeypatch.setattr(nvr_.memory, "pictures", memory)
+    await do(hass, "turn", direction="left", seconds=0.2)
+    assert images.age(2) == float("inf") and images.age(1) < 60
+    await asyncio.sleep(0.5)  # small, from the running video
+    assert await images.get(2) == await images.get(2, preview=True) == b"small"
+    state = hass.states.get(CAMERA).attributes
+    assert state["preview_time"] >= state["image_time"] == before.isoformat(timespec="seconds")
+    await images.refresh(2)  # what the recorder has ready now may be from before
+    assert images.taken(2) == before
+    async with asyncio.timeout(5):
+        while images.age(2) == float("inf"):
+            await asyncio.sleep(0.05)
+    assert images.taken(2) > before and await images.get(2) != b"small"
+
+
+async def test_a_busy_recorder_is_asked_again(hass, nvr, entry, monkeypatch):
+    monkeypatch.setattr(video, "IMAGE_OLD", 0.2)
+    monkeypatch.setattr(video, "IMAGE_AGAIN", 0.2)
+    monkeypatch.setattr(coordinator, "TURN_SETTLE", 0.1)
+    await setup(hass, entry)
+    images = entry.runtime_data.images
+    await images.get(2)
+    real, refused = k.LiveStream.picture, []
+
+    async def picture(self, channel, stream):
+        if channel == 2 and len(refused) < 3:
+            refused.append(stream)
+            raise k.Kp2pBusyError("busy")
+        return await real(self, channel, stream)
+
+    monkeypatch.setattr(k.LiveStream, "picture", picture)
+    await do(hass, "turn", direction="left", seconds=0.2)
+    async with asyncio.timeout(6):
+        while images.age(2) == float("inf"):
+            await asyncio.sleep(0.05)
+    assert len(refused) == 3
+
+
+async def test_live_video_in_hd_for_once(hass, nvr, entry, monkeypatch, tmp_path):
+    monkeypatch.setattr(coordinator, "LIVE_CHOICE", 0.4)
+    monkeypatch.setattr(video.LiveBridge, "LINGER", 0.5)
+    await setup(hass, entry)
+    nvr_ = entry.runtime_data
+
+    def quality():
+        return hass.states.get(CAMERA).attributes["live_quality"]
+
+    assert quality() == "sd"
+    await do(hass, "live_quality", quality="hd")
+    assert quality() == "hd" and nvr_.live_quality(1) == "sd"
+    await asyncio.sleep(0.6)
+    await hass.async_block_till_done()
+    assert quality() == "sd"  # nobody came
+    # the same viewer goes on: first in the usual quality, then sharp, then as before
+    host = (await nvr_.async_live_url(2)).removeprefix("tcp://").split(":")
+    reader, writer = await asyncio.open_connection(*host)
+    got = bytearray()
+
+    async def read():
+        while data := await reader.read(65536):
+            got.extend(data)
+
+    reading = asyncio.create_task(read())
+    async with asyncio.timeout(10):
+        while len(got) < 20000:
+            await asyncio.sleep(0.05)
+    await do(hass, "live_quality", quality="hd")
+    assert quality() == "hd"
+    await asyncio.sleep(1.5)
+    await do(hass, "live_quality", quality="sd")
+    await asyncio.sleep(1)
+    assert quality() == "sd" and not reading.done()
+    # what cannot be had changes nothing
+    monkeypatch.setattr(video, "LIVE_SWITCH", 1.5)
+    nvr.busy = {0}  # the sharp one
+    with pytest.raises(HomeAssistantError):
+        await do(hass, "live_quality", quality="hd")
+    size = len(got)
+    await asyncio.sleep(0.5)
+    assert quality() == "sd" and len(got) > size
+    nvr.busy = set()
+    await do(hass, "live_quality", quality="hd")
+    writer.close()
+    await reading
+    async with asyncio.timeout(5):
+        while quality() == "hd":
+            await asyncio.sleep(0.05)
+    assert not nvr_._bridges[2].running
+    (tmp_path / "all.ts").write_bytes(got)
+    probe = await asyncio.create_subprocess_exec(
+        "ffprobe", "-v", "error", "-show_entries", "frame=width,pts_time", "-of", "csv=p=0",
+        str(tmp_path / "all.ts"), stdout=asyncio.subprocess.PIPE,
+    )  # fmt: skip
+    lines = [line.split(",")[:2] for line in (await probe.communicate())[0].decode().split()]
+    widths = [width for _, width in lines]
+    order = [w for n, w in enumerate(widths) if n == 0 or widths[n - 1] != w]
+    assert order[:3] == ["640", "1280", "640"]
+    times = [float(when) for when, _ in lines]
+    assert all(0 < b - a < 2 for a, b in zip(times, times[1:], strict=False))
+    with pytest.raises(vol.Invalid):
+        await do(hass, "live_quality", quality="4k")

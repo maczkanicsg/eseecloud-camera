@@ -92,13 +92,19 @@
           "kinds": "Per cosa avvisare?",
           "cameras": "Quali telecamere?",
           "indoor": "Telecamere interne: solo persone",
-          "open": "Pagina che si apre toccando"
+          "open": "Pagina che si apre toccando",
+          "unknown": "Messaggio discreto se nessuno è riconosciuto",
+          "keep": "Per quanto tempo conservare le immagini degli avvisi?",
+          "keep_all": "Conserva anche le immagini dei movimenti silenziosi"
         },
         "data_description": {
           "alerts": "Questo attiva anche il riconoscimento.",
           "presence": "Persone, telefoni, auto o un tuo interruttore. Per una casa in cui non abiti, scegli la sua zona. Se è vuoto, avvisa sempre.",
           "indoor": "Con queste, un animale domestico o un'auto vista dalla finestra non provoca avvisi.",
-          "open": "Per esempio /lovelace/telecamere. Se è vuoto, si apre la telecamera."
+          "open": "Per esempio /lovelace/telecamere. Se è vuoto, si apre la telecamera.",
+          "unknown": "Se qualcosa si muove ma non viene riconosciuta una persona, arriva una notifica silenziosa con l'immagine, così puoi guardare tu.",
+          "keep": "Restano su questa macchina, non finiscono nei backup e si vedono nella scheda «EseeCloud Camera, movimenti».",
+          "keep_all": "Così ogni movimento viene conservato, anche se qualcuno è in casa o l'avviso è silenziato, per potergli insegnare ciò che non ha notato. Una telecamera interna conserverà quindi immagini di chi ci abita. Può vederle chiunque possa vedere la telecamera in Home Assistant."
         }
       }
     }
@@ -120,6 +126,16 @@
         "person": "Persona",
         "vehicle": "Veicolo",
         "animal": "Animale"
+      }
+    },
+    "keep": {
+      "options": {
+        "0": "Non conservarle",
+        "1": "1 giorno",
+        "3": "3 giorni",
+        "7": "1 settimana",
+        "14": "2 settimane",
+        "30": "1 mese"
       }
     }
   },

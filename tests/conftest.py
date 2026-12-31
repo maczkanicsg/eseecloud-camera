@@ -27,6 +27,14 @@ def _auto(enable_custom_integrations, socket_enabled, monkeypatch):
     pytest_socket.socket_allow_hosts(["127.0.0.0/8"], allow_unix_socket=True)
 
 
+@pytest.fixture(autouse=True)
+async def _end(hass, _auto):
+    yield
+    for loaded in hass.config_entries.async_loaded_entries(DOMAIN):  # no question is on its way any more
+        await hass.config_entries.async_unload(loaded.entry_id)
+    await hass.async_block_till_done()
+
+
 @pytest.fixture(scope="session")
 def pictures():
     return make_pictures(count=150)  # ten seconds with a single key picture, like the real one

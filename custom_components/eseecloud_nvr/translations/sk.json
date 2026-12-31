@@ -92,13 +92,19 @@
           "kinds": "Na čo upozorniť?",
           "cameras": "Ktoré kamery?",
           "indoor": "Kamery vnútri: len osoby",
-          "open": "Stránka, ktorá sa otvorí po ťuknutí"
+          "open": "Stránka, ktorá sa otvorí po ťuknutí",
+          "unknown": "Tichá správa, keď nikto nie je rozpoznaný",
+          "keep": "Ako dlho uchovávať obrázky z upozornení?",
+          "keep_all": "Uchovávať aj obrázky tichých pohybov"
         },
         "data_description": {
           "alerts": "Tým sa zapne aj rozpoznávanie.",
           "presence": "Osoby, telefóny, autá alebo vlastný prepínač. Pre dom, kde nebývate, vyberte jeho zónu. Keď je prázdne, upozorní vždy.",
           "indoor": "Pri týchto domáce zviera ani auto za oknom upozornenie nevyvolá.",
-          "open": "Napríklad /lovelace/kamery. Keď je prázdne, otvorí sa kamera."
+          "open": "Napríklad /lovelace/kamery. Keď je prázdne, otvorí sa kamera.",
+          "unknown": "Keď sa niečo pohne, ale nie je rozpoznaná osoba, príde tiché upozornenie s obrázkom, aby ste sa mohli pozrieť sami.",
+          "keep": "Zostávajú v tomto zariadení, nie sú v zálohách a zobrazí ich karta „EseeCloud Camera, pohyby“.",
+          "keep_all": "Uchová sa každý pohyb, aj keď je niekto doma alebo sú upozornenia stlmené, aby ste ho mohli naučiť, čo prehliadol. Vnútorná kamera tak uchová aj obrázky obyvateľov. Uvidí ich každý, kto v Home Assistante vidí kameru."
         }
       }
     }
@@ -120,6 +126,16 @@
         "person": "Osoba",
         "vehicle": "Vozidlo",
         "animal": "Zviera"
+      }
+    },
+    "keep": {
+      "options": {
+        "0": "Neuchovávať",
+        "1": "1 deň",
+        "3": "3 dni",
+        "7": "1 týždeň",
+        "14": "2 týždne",
+        "30": "1 mesiac"
       }
     }
   },

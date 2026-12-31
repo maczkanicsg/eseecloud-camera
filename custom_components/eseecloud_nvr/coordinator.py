@@ -11,10 +11,15 @@ from homeassistant.components.ffmpeg import get_ffmpeg_manager
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CONF_HOST, CONF_PASSWORD, CONF_USERNAME
 from homeassistant.core import HomeAssistant
-from homeassistant.exceptions import ConfigEntryAuthFailed, ConfigEntryNotReady
+from homeassistant.exceptions import (
+    ConfigEntryAuthFailed,
+    ConfigEntryNotReady,
+    HomeAssistantError,
+)
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
+from .album import Album
 from .alerts import Alerts, alerts_wanted
 from .const import (
     CONF_DEVICE_ID,
@@ -25,6 +30,7 @@ from .const import (
     DEFAULT_USERNAME,
     DOMAIN,
     IMAGE_IDLE_REFRESH,
+    LIVE_CHOICE,
     OPT_DETECT,
     OPT_H264,
     OPT_IMAGE_QUALITY,
@@ -33,8 +39,10 @@ from .const import (
     QUALITY_HD,
     QUALITY_SD,
     STREAM_IDS,
+    TURN_SETTLE,
 )
 from .kp2p import LiveStream
+from .lessons import Lessons
 from .motion import Motion
 from .netsdk import (
     CameraInfo,
@@ -96,6 +104,8 @@ class NvrCoordinator(DataUpdateCoordinator[NvrData]):
         self.client = client_for(hass, dict(entry.data))
         self._failures = 0
         self._bridges: dict[int, LiveBridge] = {}
+        self._live: dict[int, int] = {}  # another quality, while somebody watches in it
+        self._renewals: dict[int, asyncio.Task[None]] = {}  # after a turn
         self._known: frozenset[int] | None = None
         self._ffmpeg = get_ffmpeg_manager(hass).binary
         self.images = Images(
@@ -113,13 +123,32 @@ class NvrCoordinator(DataUpdateCoordinator[NvrData]):
             lambda channel, frame: self.motion.stir(channel, frame),
         )
 
-        self.turner = Turner(hass, entry.entry_id, self._connection, self._turned)
+        self.lessons = Lessons(hass, entry.entry_id)
+        self.album = Album(self)
+        self.turner = Turner(
+            hass, entry.entry_id, self._connection, self._turned, self._named
+        )
 
-    def _turned(self, channel: int) -> None:
+    def _named(self, channel: int, name: str) -> None:
+        """The place where the camera looks now has a name."""
+        self.background(self.lessons.named(channel, name), "lessons")
+
+    def _turned(self, channel: int, position: str | None) -> None:
         """The camera looks elsewhere: what was seen before does not count, a new image does."""
         self.motion.turned(channel)
-        self.images.refresh(channel, preview=True)
-        self.images.refresh(channel)
+        self.background(self.lessons.turned(channel, position), "lessons")
+        if before := self._renewals.get(channel):
+            before.cancel()
+        turned = self.images.turned(channel)
+        self._renewals[channel] = self.background(self._renew(channel, turned), "new view")
+
+    async def _renew(self, channel: int, turned: float) -> None:
+        """Show where the camera looks now: small from the running video, then the sharp image."""
+        await asyncio.sleep(TURN_SETTLE)
+        for when, picture in await self.memory.pictures(channel, turned + TURN_SETTLE - 1):
+            self.images.put(channel, picture, when)
+            break  # the newest one is enough
+        await self.images.renew(channel)
 
     def background[T](self, job: Coroutine[None, None, T], name: str) -> asyncio.Task[T]:
         """Run a job that ends with the integration."""
@@ -151,11 +180,47 @@ class NvrCoordinator(DataUpdateCoordinator[NvrData]):
         if channel not in self._bridges:
             self._bridges[channel] = LiveBridge(
                 self._ffmpeg,
-                lambda ch: self._connection(ch, self._quality(OPT_LIVE_QUALITY, QUALITY_SD)),
+                lambda ch: self._connection(ch, self._live_stream(ch)),
                 channel,
                 self.config_entry.options.get(OPT_H264, True),
+                lambda: self._live_ended(channel),
             )
         return await self._bridges[channel].url()
+
+    def _live_stream(self, channel: int) -> int:
+        return self._live.get(channel, self._quality(OPT_LIVE_QUALITY, QUALITY_SD))
+
+    def live_quality(self, channel: int) -> str:
+        """Return the quality of the live video."""
+        stream = self._live_stream(channel)
+        return next(name for name, number in STREAM_IDS.items() if number == stream)
+
+    async def async_set_live_quality(self, channel: int, quality: str) -> None:
+        """Offer the live video in this quality until nobody watches it any more.
+
+        Home Assistant cannot change the address of a video while somebody watches. So the
+        address stays, and the video behind it changes.
+        """
+        before = self._live_stream(channel)
+        self._live[channel] = STREAM_IDS[quality]
+        bridge = self._bridges.get(channel)
+        if bridge and bridge.running:
+            if not await bridge.switch():
+                self._live[channel] = before
+                raise HomeAssistantError("The recorder does not offer this video right now")
+        else:
+            self.background(self._live_unused(channel), "live quality")
+        self.async_update_listeners()
+
+    async def _live_unused(self, channel: int) -> None:
+        await asyncio.sleep(LIVE_CHOICE)
+        bridge = self._bridges.get(channel)
+        if not bridge or not bridge.running:
+            self._live_ended(channel)
+
+    def _live_ended(self, channel: int) -> None:
+        if self._live.pop(channel, None) is not None:
+            self.async_update_listeners()
 
     async def async_stop(self) -> None:
         """Stop all live videos and the recognition."""
@@ -176,6 +241,7 @@ class NvrCoordinator(DataUpdateCoordinator[NvrData]):
         except NvrError as err:
             raise ConfigEntryNotReady(str(err)) from err
         await self.turner.load()
+        await self.lessons.load()
         if self.info.device_id != entry.data[CONF_DEVICE_ID]:
             await self._async_relocate()
             raise ConfigEntryNotReady("another recorder answers at this address")

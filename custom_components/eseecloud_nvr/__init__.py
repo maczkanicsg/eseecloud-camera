@@ -14,9 +14,12 @@ from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.typing import ConfigType
 
+from . import api
+from .album import album_store, folder, remove_all
 from .alerts import store
 from .const import CARD_URL, DOMAIN, FOLLOW_MOST, MANUFACTURER, SERVICE_FOLLOW, VERSION
 from .coordinator import NvrCoordinator, NvrEntry
+from .lessons import Lessons
 from .turn import Turner
 
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
@@ -34,6 +37,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     card = Path(__file__).parent / "frontend" / "eseecloud-camera-card.js"
     await hass.http.async_register_static_paths([StaticPathConfig(CARD_URL, str(card), True)])
     add_extra_js_url(hass, f"{CARD_URL}?v={VERSION}")
+    api.register(hass)
 
     async def follow(call: ServiceCall) -> None:
         for entry in hass.config_entries.async_loaded_entries(DOMAIN):
@@ -78,6 +82,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: NvrEntry) -> bool:
     for entity in er.async_entries_for_config_entry(registry, entry.entry_id):
         if entity.domain in gone:  # switched off: its entities go as well
             registry.async_remove(entity.entity_id)
+    entry.async_on_unload(await coordinator.album.start())
+    for end in coordinator.album.listen():
+        entry.async_on_unload(end)
     if coordinator.alerts:
         for end in await coordinator.alerts.start():
             entry.async_on_unload(end)
@@ -101,7 +108,10 @@ async def async_unload_entry(hass: HomeAssistant, entry: NvrEntry) -> bool:
 async def async_remove_entry(hass: HomeAssistant, entry: NvrEntry) -> None:
     """Forget what was saved for the recorder."""
     await store(hass, entry.entry_id).async_remove()
-    await Turner(hass, entry.entry_id, None, None).forget()
+    await Turner(hass, entry.entry_id, None, None, None).forget()
+    await Lessons(hass, entry.entry_id).forget()
+    await album_store(hass, entry.entry_id).async_remove()
+    await hass.async_add_executor_job(remove_all, folder(hass, entry.entry_id))
 
 
 async def async_remove_config_entry_device(

@@ -92,13 +92,19 @@
           "kinds": "Waarvoor moet het melden?",
           "cameras": "Welke camera's?",
           "indoor": "Camera's binnen: alleen personen",
-          "open": "Pagina die opent bij aantikken"
+          "open": "Pagina die opent bij aantikken",
+          "unknown": "Stil bericht als niemand wordt herkend",
+          "keep": "Hoe lang worden de foto's van de meldingen bewaard?",
+          "keep_all": "Ook foto's van stille bewegingen bewaren"
         },
         "data_description": {
           "alerts": "Dit zet ook de herkenning aan.",
           "presence": "Personen, telefoons, auto's of een eigen schakelaar. Kies voor een huis waar je niet woont de zone ervan. Is het leeg, dan meldt het altijd.",
           "indoor": "Bij deze geeft een huisdier of een auto achter het raam geen melding.",
-          "open": "Bijvoorbeeld /lovelace/cameras. Is het leeg, dan opent de camera."
+          "open": "Bijvoorbeeld /lovelace/cameras. Is het leeg, dan opent de camera.",
+          "unknown": "Als er iets beweegt maar geen persoon wordt herkend, komt er een geluidloze melding met de foto, zodat je zelf kunt kijken.",
+          "keep": "Ze blijven op dit apparaat, gaan niet mee in back-ups en staan op de kaart \"EseeCloud Camera, bewegingen\".",
+          "keep_all": "Dan wordt elke beweging bewaard, ook als er iemand thuis is of het gedempt is, zodat je kunt leren wat gemist werd. Een binnencamera bewaart zo ook foto's van de bewoners. Iedereen die de camera in Home Assistant mag zien, kan ze zien."
         }
       }
     }
@@ -120,6 +126,16 @@
         "person": "Persoon",
         "vehicle": "Voertuig",
         "animal": "Dier"
+      }
+    },
+    "keep": {
+      "options": {
+        "0": "Niet bewaren",
+        "1": "1 dag",
+        "3": "3 dagen",
+        "7": "1 week",
+        "14": "2 weken",
+        "30": "1 maand"
       }
     }
   },

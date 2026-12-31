@@ -17,8 +17,9 @@ Put your cameras on the dashboard, next to your lights, heating and other device
 - A small picture at once, replaced by the sharp (HD) one a moment later. Tap for live video.
 - Recognises what moves: a person, a vehicle, an animal, or nothing worth mentioning. This runs on your own machine; no picture is sent anywhere for it.
 - Alerts with a picture to the phones you choose, but only while nobody is at home.
+- Keeps the pictures of the alerts for a week, or as long as you like, and learns when you tell it what was on them.
 - Turns cameras that can be turned, and remembers positions.
-- Its own dashboard card: tick the cameras you want on it.
+- Its own dashboard cards: still pictures, live video, and the pictures of the alerts.
 - 12 languages: English, Hungarian, German, French, Spanish, Italian, Portuguese, Dutch, Polish, Czech, Slovak and Romanian. It follows the language of Home Assistant, and you can choose another one on the card.
 
 ## What do I need?
@@ -69,11 +70,16 @@ It has no Marketplace yet and needs [HACS](https://hacs.xyz/docs/use/). HACS →
 
 </details>
 
-## The card
+## The cards
 
 On the dashboard: **Edit → Add card**. Pick a camera, and the "EseeCloud Camera" card is suggested for it. You also find it on the "By card" tab when you search for *eseecloud*.
 
 In the settings of the card, tick the cameras you want on it. You can choose several, rename them, change their order, and pick the language. If the card is missing after the installation, reload the page; on a phone, close and reopen the app.
+
+There are two more, when you search for *eseecloud*:
+
+- **EseeCloud Camera, live:** live video at once, without a tap. It only plays while you can see it. Live video needs much more data than still pictures, so think twice on a mobile connection.
+- **EseeCloud Camera, motions:** the pictures of the alerts, or of all motions, day by day.
 
 ## Alerts to your phone
 
@@ -83,6 +89,9 @@ In the settings of the card, tick the cameras you want on it. You can choose sev
 - **Whose presence keeps it silent.** People, phones, cars, or a switch of your own. While any of them is at home, there is no alert. For a house that is not your home, choose its zone.
 - **What it alerts about:** people, vehicles, animals.
 - **Which cameras,** and which of them are indoors. Indoor cameras only alert about people, not about pets.
+- **Quiet message when nobody is recognised.** If something moves but no person is recognised, a silent notification brings the picture, so that you can look for yourself.
+- **How long the pictures are kept:** from not at all to a month. They stay on your own machine and are left out of backups.
+- **Keep pictures of silent motions too** (off at first). Then every motion is kept, also while somebody is at home or it is muted, and the "motions" card can show all of them or only those that were alerted. This is how you teach it what it missed. An indoor camera will then keep pictures of the people who live there.
 
 Is it somebody you know? Mute it for 1 or 3 hours, with the buttons of the notification or on the card. One mute counts for everybody, and anybody can end it. The card also shows why it is silent, for example "Silent, at home: Anna", so you notice if a phone is wrongly reported as at home.
 
@@ -90,9 +99,20 @@ For your own automations there are the actions `eseecloud_nvr.mute` and `eseeclo
 
 *This is a convenience, not an alarm system: a recognition can miss somebody, and a notification can arrive late.*
 
+## Teaching it
+
+Tap a picture on the "motions" card and answer **What was it?** Person, vehicle, animal or nothing. You do not have to, but it helps:
+
+- If it often misses people on a camera, it becomes keener there; if it is often wrong, stricter.
+- If you say "nothing", for example about a coat that looks like a person, it leaves out that spot next time. Somebody who is clearly visible is still reported, even there.
+
+It learns separately for each camera, only in your home, and nothing is sent anywhere. Press the same answer again to take it back.
+
 ## Turning a camera
 
-Tap a camera on the card. In the live video, a short tap on an arrow turns it a little; hold the arrow to keep turning. **+ Save** remembers where it looks now. Hold a saved position to delete it.
+Tap a camera on the card, then tap the live video: the arrows appear. Another tap hides them. A short tap on an arrow turns it a little; hold the arrow to keep turning. **+ Save** remembers where it looks now. Hold a saved position to delete it.
+
+Are the arrows in the way? Drag them by their middle to another corner. Each phone or computer remembers its own.
 
 ## If something does not work
 
@@ -104,7 +124,9 @@ Tap a camera on the card. In the live video, a short tap on an arrow turns it a 
 | No alert arrives | Look at the card: it says if it is muted or who is at home. Check that notifications are allowed for the Home Assistant app. |
 | The picture stays blurry | The recorder cannot deliver a sharp picture right now, for example because somebody else is watching. It tries again by itself after about a minute. |
 
-You can change the picture quality with the same gear, under "Pictures and motion". The recognition can be switched off there too.
+The live video starts in normal quality. The **HD** button above it makes it sharp for as long as you watch; that needs several times the data, and more work from your machine.
+
+You can change the usual picture quality with the same gear, under "Pictures and motion". The recognition can be switched off there too.
 
 ## Good to know
 

@@ -92,13 +92,19 @@
           "kinds": "Mire szóljon?",
           "cameras": "Melyik kamerák szóljanak?",
           "indoor": "Benti kamerák: csak emberre szóljanak",
-          "open": "Rábökéskor ez az oldal nyíljon meg"
+          "open": "Rábökéskor ez az oldal nyíljon meg",
+          "unknown": "Halk üzenet, ha nem ismer fel embert",
+          "keep": "Meddig őrizze meg az értesítések képeit?",
+          "keep_all": "A néma mozgások képeit is őrizze meg"
         },
         "data_description": {
           "alerts": "Ez a felismerést is bekapcsolja.",
           "presence": "Személy, telefon, autó, vagy saját kapcsoló. Ha a kamerák nem az otthonodnál vannak, annak a helynek a zónáját válaszd. Ha üres, mindig szól.",
           "indoor": "Ezeknél a háziállat és az ablakon át látszó autó miatt nem jön értesítés.",
-          "open": "Például /lovelace/kamerak. Ha üres, a kamera képe nyílik meg."
+          "open": "Például /lovelace/kamerak. Ha üres, a kamera képe nyílik meg.",
+          "unknown": "Ha valami mozog, de embert nem ismer fel, hang nélküli értesítés jön a képpel, hogy magad nézhesd meg.",
+          "keep": "Ezen a gépen maradnak, a biztonsági mentésbe nem kerülnek, és az „EseeCloud Camera, mozgások” kártyán nézheted meg őket.",
+          "keep_all": "Ilyenkor minden mozgás képe megmarad, akkor is, ha valaki otthon van, vagy némítva van, így azt is megtaníthatod neki, amit nem vett észre. A benti kamera így a háziakról is őriz képet. Mindenki láthatja, aki a kamerát is látja a Home Assistantban."
         }
       }
     }
@@ -120,6 +126,16 @@
         "person": "Ember",
         "vehicle": "Jármű",
         "animal": "Állat"
+      }
+    },
+    "keep": {
+      "options": {
+        "0": "Ne őrizze meg",
+        "1": "1 nap",
+        "3": "3 nap",
+        "7": "1 hét",
+        "14": "2 hét",
+        "30": "1 hónap"
       }
     }
   },

@@ -17,8 +17,9 @@ Kirakhatod a kamerák képét az irányítópultra, a világítás, a fűtés é
 - A kép azonnal megjelenik kicsiben, és rögtön utána élesre (HD) vált. Koppintásra élőkép.
 - Felismeri, mi mozgott: ember, jármű, állat, vagy semmi említésre méltó. Ez a saját gépeden fut, ehhez egyetlen kép sem megy el sehová.
 - Képes értesítést küld a kiválasztott telefonokra, de csak akkor, ha senki nincs otthon.
+- Az értesítések képeit egy hétig megőrzi, vagy ameddig szeretnéd, és tanul belőle, ha megmondod, mi volt rajtuk.
 - Forgatja a forgatható kamerákat, és megjegyzi az állásaikat.
-- Saját kártya: a listából kipipálod, melyik kamera kerüljön rá.
+- Saját kártyák: állóképek, élőkép, és az értesítések képei.
 - 12 nyelven tud: angol, magyar, német, francia, spanyol, olasz, portugál, holland, lengyel, cseh, szlovák, román. A Home Assistant nyelvét követi, a kártyán mást is választhatsz.
 
 ## Mi kell hozzá?
@@ -69,11 +70,16 @@ Ebben még nincs Marketplace, a [HACS](https://hacs.xyz/docs/use/) kell hozzá. 
 
 </details>
 
-## A kártya
+## A kártyák
 
 Az irányítópulton: **Szerkesztés → Kártya hozzáadása**. Válassz ki egy kamerát, és alatta fel is ajánlja a „EseeCloud Camera” kártyát. A „Kártya szerint” fülön is megtalálod, ha rákeresel: *eseecloud*.
 
 A kártya beállításánál kipipálod, melyik kamera legyen rajta. Többet is választhatsz, átnevezheted és sorba rakhatod őket. Ha telepítés után nem látod a kártyát, frissítsd az oldalt, telefonon zárd be és nyisd meg újra az alkalmazást.
+
+Még kettőt találsz, ha rákeresel: *eseecloud*:
+
+- **EseeCloud Camera, élő:** egyből élőképet mutat, koppintás nélkül. Csak addig megy, amíg látszik. Az élőkép jóval több adatot használ, mint az állókép, mobilneten ezzel számolj.
+- **EseeCloud Camera, mozgások:** az értesítések vagy az összes mozgás képei, napok szerint.
 
 ## Értesítés a telefonodra
 
@@ -83,6 +89,9 @@ A kártya beállításánál kipipálod, melyik kamera legyen rajta. Többet is 
 - **Ki miatt hallgasson.** Személyek, telefonok, autók, vagy egy saját kapcsoló. Amíg bármelyik otthon van, nem jön értesítés. Ha nem az otthonodról van szó, annak a helynek a zónáját válaszd.
 - **Mire szóljon:** ember, jármű, állat.
 - **Melyik kamera szóljon,** és melyik van bent a házban. A bentiek csak emberre szólnak, háziállatra nem.
+- **Halk üzenet, ha nem ismer fel embert.** Ha valami mozog, de embert nem ismer fel, hang nélküli értesítés hozza a képet, hogy magad nézhesd meg.
+- **Meddig őrizze meg a képeket:** a semeddigtől egy hónapig. A saját gépeden maradnak, a biztonsági mentésbe nem kerülnek.
+- **A néma mozgások képeit is őrizze meg** (alapból kikapcsolva). Ilyenkor minden mozgás képe megmarad, akkor is, ha valaki otthon van, vagy némítva van, és a „mozgások” kártyán választhatsz, hogy mindet lásd, vagy csak amiről értesített. Így taníthatod meg neki, amit nem vett észre. A benti kamera ilyenkor a háziakról is őriz képet.
 
 Ismerős jár ott? Némítsd el 1 vagy 3 órára az értesítés gombjaival vagy a kártyán. A némítás mindenkinél érvényes, és bárki feloldhatja. A kártyán az is látszik, miért hallgat, például „Nem jelez, otthon van: Anna”, így kiderül, ha egy telefon tévesen otthon maradt.
 
@@ -90,9 +99,20 @@ Saját automatizmushoz ott van az `eseecloud_nvr.mute` és az `eseecloud_nvr.unm
 
 *Ez kényelmi funkció, nem riasztó: a felismerés elnézhet valakit, és az értesítés késhet.*
 
+## Tanítás
+
+Bökj egy képre a „mozgások” kártyán, és válaszolj: **Mi volt ez?** Ember, jármű, állat vagy semmi. Nem kötelező, de segít:
+
+- Ha egy kameránál sokszor elnézi az embert, ott érzékenyebb lesz; ha sokszor téved, szigorúbb.
+- Ha azt mondod: „semmi”, például egy embernek látszó kabátra, azt a helyet legközelebb kihagyja. Akit tisztán lát, arról ott is szól.
+
+Kameránként külön tanul, csak nálad, és semmit nem küld el sehová. Ugyanarra a válaszra újra bökve visszavonod.
+
 ## A kamera forgatása
 
-Bökj egy kamerára a kártyán. Az élőképen a nyilakra röviden bökve kicsit fordul, nyomva tartva folyamatosan. A **+ Mentés** megjegyzi, merre néz most. Az elmentett állást nyomva tartva törölheted.
+Bökj egy kamerára a kártyán, aztán az élőképre: megjelennek a nyilak. Újabb bökésre eltűnnek. A nyilakra röviden bökve kicsit fordul, nyomva tartva folyamatosan. A **+ Mentés** megjegyzi, merre néz most. Az elmentett állást nyomva tartva törölheted.
+
+Útban vannak a nyilak? A közepüknél fogva húzd át őket egy másik sarokba. Minden telefon és gép a sajátját jegyzi meg.
 
 ## Ha valami nem megy
 
@@ -104,7 +124,9 @@ Bökj egy kamerára a kártyán. Az élőképen a nyilakra röviden bökve kicsi
 | Nem jön értesítés | Nézd meg a kártyát: kiírja, ha némítva van, vagy ha valaki otthon van. Nézd meg azt is, hogy a Home Assistant alkalmazás küldhet-e értesítést. |
 | Homályos marad a kép | A rögzítő épp nem tud éles képet adni, például mert más is nézi. Kb. egy perc múlva magától újra próbálja. |
 
-A képminőséget ugyanennél a fogaskeréknél, a „Kép és mozgás” alatt változtathatod meg. A felismerés is ott kapcsolható ki.
+Az élőkép normál minőségben indul. A fölötte lévő **HD** gomb élesre váltja, amíg nézed; ehhez többszörös adatforgalom kell, és a gépedet is jobban terheli.
+
+A szokásos képminőséget ugyanennél a fogaskeréknél, a „Kép és mozgás” alatt változtathatod meg. A felismerés is ott kapcsolható ki.
 
 ## Amit jó tudni
 

@@ -41,6 +41,8 @@ from .const import (
     DEFAULT_KP2P_PORT,
     DEFAULT_USERNAME,
     DOMAIN,
+    KEEP_DAYS,
+    KEEP_USUAL,
     KINDS_TOLD,
     OPT_ALERTS,
     OPT_CAMERAS,
@@ -48,11 +50,14 @@ from .const import (
     OPT_H264,
     OPT_IMAGE_QUALITY,
     OPT_INDOOR,
+    OPT_KEEP,
+    OPT_KEEP_ALL,
     OPT_KINDS,
     OPT_LIVE_QUALITY,
     OPT_OPEN,
     OPT_PHONES,
     OPT_PRESENCE,
+    OPT_UNKNOWN,
     PERSON,
     PRESENCE_KINDS,
     QUALITY_HD,
@@ -299,9 +304,12 @@ class EseeCloudOptionsFlow(OptionsFlow):
             OPT_PHONES: now.get(OPT_PHONES, []),
             OPT_PRESENCE: now.get(OPT_PRESENCE, []),
             OPT_KINDS: now.get(OPT_KINDS, KINDS_TOLD),
+            OPT_UNKNOWN: now.get(OPT_UNKNOWN, True),
             OPT_CAMERAS: [n for n in now.get(OPT_CAMERAS, []) if n in every] or every,
             OPT_INDOOR: [n for n in now.get(OPT_INDOOR, []) if n in every],
             OPT_OPEN: now.get(OPT_OPEN, ""),
+            OPT_KEEP: now.get(OPT_KEEP, KEEP_USUAL),
+            OPT_KEEP_ALL: now.get(OPT_KEEP_ALL, False),
         }
         schema = vol.Schema(
             {
@@ -320,9 +328,18 @@ class EseeCloudOptionsFlow(OptionsFlow):
                         mode=SelectSelectorMode.LIST,
                     )
                 ),
+                vol.Required(OPT_UNKNOWN, default=True): BooleanSelector(),
                 vol.Optional(OPT_CAMERAS): which,
                 vol.Optional(OPT_INDOOR): which,
                 vol.Optional(OPT_OPEN): TextSelector(),
+                vol.Required(OPT_KEEP, default=KEEP_USUAL): SelectSelector(
+                    SelectSelectorConfig(
+                        options=KEEP_DAYS,
+                        translation_key="keep",
+                        mode=SelectSelectorMode.DROPDOWN,
+                    )
+                ),
+                vol.Required(OPT_KEEP_ALL, default=False): BooleanSelector(),
             }
         )
         return self.async_show_form(

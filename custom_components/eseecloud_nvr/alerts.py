@@ -24,9 +24,11 @@ from voluptuous import Invalid
 from .const import (
     ALERT_LEFT,
     ALERT_PAUSE,
+    ANIMAL,
     DOMAIN,
     KINDS_TOLD,
     MUTE_HOURS,
+    NOTHING,
     OPT_ALERTS,
     OPT_CAMERAS,
     OPT_INDOOR,
@@ -34,6 +36,7 @@ from .const import (
     OPT_OPEN,
     OPT_PHONES,
     OPT_PRESENCE,
+    OPT_UNKNOWN,
     PERSON,
 )
 from .words import words
@@ -93,6 +96,7 @@ class Alerts:
         self._cameras: list[str] = options.get(OPT_CAMERAS, [])  # empty: all
         self._indoor: list[str] = options.get(OPT_INDOOR, [])
         self._open: str = options.get(OPT_OPEN, "")
+        self._unknown: bool = options.get(OPT_UNKNOWN, True)
         self._words = words(self._hass.config.language)
         self._store = store(self._hass, nvr.config_entry.entry_id)
         self._prefix = f"ESEECLOUD_{nvr.config_entry.entry_id}_".upper()
@@ -226,31 +230,45 @@ class Alerts:
         if not seen or self._handled.get(channel) == seen.at:
             return
         self._handled[channel] = seen.at
+        # perhaps a person was not recognised: tell it quietly
+        quiet = seen.kind not in self._kinds
+        told = self._wanted(channel, seen.kind, quiet)
+        if told or self._nvr.album.everything:
+            self._nvr.background(self._nvr.album.add(channel, seen, told), "album")
+        if told:
+            self._alert(channel, seen.kind, seen.at, quiet)
+
+    def _wanted(self, channel: int, kind: str, quiet: bool) -> bool:
+        """Return whether to tell this now, and remember that it is told."""
         number = str(channel + 1)
-        if seen.kind not in self._kinds or (self._cameras and number not in self._cameras):
-            return
-        if seen.kind != PERSON and number in self._indoor:
-            return
+        if quiet and not (self._unknown and kind in (NOTHING, ANIMAL)):
+            return False
+        if self._cameras and number not in self._cameras:
+            return False
+        if kind not in (PERSON, NOTHING) and number in self._indoor:
+            return False
         now = time.monotonic()
         if self.state != ACTIVE or now < self._left + ALERT_LEFT:
-            return
-        for kind in {PERSON, seen.kind}:  # after a person, the car of that person is no news
-            if now < self._last.get((channel, kind), float("-inf")) + ALERT_PAUSE[kind]:
-                return
-        self._last[channel, seen.kind] = now
-        self._alert(channel, seen.kind, seen.at)
+            return False
+        for before in {PERSON, kind}:  # after a person, the car of that person is no news
+            if now < self._last.get((channel, before), float("-inf")) + ALERT_PAUSE[before]:
+                return False
+        self._last[channel, kind] = now
+        return True
 
     @callback
-    def _alert(self, channel: int, kind: str, at: datetime) -> None:
+    def _alert(self, channel: int, kind: str, at: datetime, quiet: bool) -> None:
         w = self._words
         text = dt_util.as_local(at).strftime("%H:%M")
+        if quiet:
+            text = f"{text}. {w['like_animal' if kind == ANIMAL else 'unsure']}"
         if self._presence:
-            text = f"{text}. {w['nobody']}"
+            text = f"{text}. {w['nobody']}".replace("..", ".")
         self._send(
-            f"{w[kind]}: {self._camera_name(channel)}",
+            f"{w['motion' if quiet else kind]}: {self._camera_name(channel)}",
             text,
-            tag=str(channel + 1),
-            level="time-sensitive" if kind == PERSON else "active",
+            tag=f"{channel + 1}_quiet" if quiet else str(channel + 1),
+            level="passive" if quiet else "time-sensitive" if kind == PERSON else "active",
             image=self._entity(Platform.IMAGE, f"{channel}_last_motion"),
             camera=self._entity(Platform.CAMERA, str(channel)),
             actions=[

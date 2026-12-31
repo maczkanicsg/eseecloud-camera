@@ -92,13 +92,19 @@
           "kinds": "¿De qué debe avisar?",
           "cameras": "¿Qué cámaras?",
           "indoor": "Cámaras interiores: solo personas",
-          "open": "Página que se abre al tocar"
+          "open": "Página que se abre al tocar",
+          "unknown": "Mensaje discreto si no se reconoce a nadie",
+          "keep": "¿Cuánto tiempo se guardan las imágenes de los avisos?",
+          "keep_all": "Guardar también las imágenes de los movimientos silenciosos"
         },
         "data_description": {
           "alerts": "Esto también activa el reconocimiento.",
           "presence": "Personas, teléfonos, coches o un interruptor propio. Para una casa que no es tu hogar, elige su zona. Si está vacío, siempre avisa.",
           "indoor": "En estas, una mascota o un coche visto por la ventana no provoca avisos.",
-          "open": "Por ejemplo /lovelace/camaras. Si está vacío, se abre la cámara."
+          "open": "Por ejemplo /lovelace/camaras. Si está vacío, se abre la cámara.",
+          "unknown": "Si algo se mueve pero no se reconoce a ninguna persona, llega una notificación silenciosa con la imagen, para que lo mires tú.",
+          "keep": "Se quedan en este equipo, no van a las copias de seguridad y se ven en la tarjeta «EseeCloud Camera, movimientos».",
+          "keep_all": "Así se guarda cada movimiento, también si hay alguien en casa o está silenciado, para que puedas enseñarle lo que no vio. Una cámara interior guardará imágenes de quienes viven allí. Las puede ver todo el que pueda ver la cámara en Home Assistant."
         }
       }
     }
@@ -120,6 +126,16 @@
         "person": "Persona",
         "vehicle": "Vehículo",
         "animal": "Animal"
+      }
+    },
+    "keep": {
+      "options": {
+        "0": "No guardarlas",
+        "1": "1 día",
+        "3": "3 días",
+        "7": "1 semana",
+        "14": "2 semanas",
+        "30": "1 mes"
       }
     }
   },

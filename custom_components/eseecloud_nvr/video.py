@@ -9,12 +9,16 @@ from collections import deque
 from collections.abc import Callable, Iterable
 from contextlib import nullcontext, suppress
 from dataclasses import dataclass
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 
 from .const import (
     BUSY_PAUSE,
+    IMAGE_AGAIN,
     IMAGE_FRESH,
     IMAGE_LINGER,
+    IMAGE_OLD,
+    LIVE_SWITCH,
+    LIVE_WIDTH,
     IMAGE_PAUSE,
     IMAGE_WAIT,
     MEMORY_ERROR_PAUSE,
@@ -95,6 +99,7 @@ class Images:
         self._converters = asyncio.Semaphore(2)
         self._listeners: dict[int, Callable[[], None]] = {}
         self._next_connection = 0.0
+        self._turned: dict[int, float] = {}  # when the camera was turned last
         self.last_error: str | None = None
 
     def listen(self, channel: int, update: Callable[[], None]) -> Callable[[], None]:
@@ -105,7 +110,42 @@ class Images:
     def age(self, channel: int) -> float:
         """Return the age of the final image in seconds."""
         image = self._images.get((channel, self._final))
-        return time.monotonic() - image.clock if image else float("inf")
+        if not image or image.clock < self._turned.get(channel, 0.0):
+            return float("inf")
+        return time.monotonic() - image.clock
+
+    def turned(self, channel: int) -> float:
+        """The camera looks elsewhere: the images from before do not count any more."""
+        self._turned[channel] = now = time.monotonic()
+        return now
+
+    def put(self, channel: int, data: bytes, clock: float) -> None:
+        """Take a small image from the running video."""
+        if clock < self._turned.get(channel, 0.0):
+            return
+        taken = datetime.now(UTC) - timedelta(seconds=time.monotonic() - clock)
+        self._images[channel, _PREVIEW] = _Image(data, clock, taken)
+        if update := self._listeners.get(channel):
+            update()
+
+    async def renew(self, channel: int) -> None:
+        """After a turn: ask until there is a final image of the new view.
+
+        What the recorder has ready is from before at first. And while somebody watches the live
+        video it may refuse the sharp picture, so it is asked again.
+        """
+        turned = self._turned[channel]
+        await asyncio.sleep(max(turned + IMAGE_OLD - time.monotonic(), 0))
+        for _ in range(12):
+            self._rest_until.pop((channel, self._final), None)
+            await asyncio.wait({self.refresh(channel, preview=True), self.refresh(channel)})
+            if self._turned[channel] != turned or self.age(channel) < float("inf"):
+                return
+            await asyncio.sleep(IMAGE_AGAIN)
+
+    def _outdated(self, channel: int) -> bool:
+        """Return whether the recorder may still have the view from before a turn ready."""
+        return time.monotonic() < self._turned.get(channel, float("-inf")) + IMAGE_OLD
 
     def taken(self, channel: int, *, preview: bool = False) -> datetime | None:
         """Return when the image was taken."""
@@ -125,7 +165,7 @@ class Images:
 
     async def get(self, channel: int, *, preview: bool = False) -> bytes | None:
         """Return a fresh image, or the last one if the recorder is slow or busy."""
-        if self.age(channel) > IMAGE_FRESH:
+        if self.age(channel) > IMAGE_FRESH and not self._outdated(channel):
             await asyncio.wait({self.refresh(channel, preview=preview)}, timeout=IMAGE_WAIT)
         final = self._images.get((channel, self._final))
         small = self._images.get((channel, _PREVIEW))
@@ -212,6 +252,8 @@ class Images:
                 image = await _to_jpeg(self._ffmpeg, frame.codec, frame.data)
             _LOGGER.debug("Image %s ready in %.2f s", job, time.monotonic() - now)
             self.last_error = None
+            if self._outdated(job[0]):
+                return
             self._images[job] = _Image(image, now, taken)
         except (Kp2pError, TimeoutError, OSError) as err:
             self._failed(job[0], err)
@@ -341,17 +383,34 @@ class LiveBridge:
 
     LINGER = 8.0  # keep the video running a little after the last viewer left
 
-    def __init__(self, ffmpeg: str, open_stream: OpenStream, channel: int, h264: bool) -> None:
+    def __init__(
+        self,
+        ffmpeg: str,
+        open_stream: OpenStream,
+        channel: int,
+        h264: bool,
+        ended: Callable[[], None] | None = None,
+    ) -> None:
         self._ffmpeg = ffmpeg
         self._open = open_stream
         self._channel = channel
         self._h264 = h264
+        self._ended = ended  # called when nobody watches any more
         self._server: asyncio.Server | None = None
         self._start_lock = asyncio.Lock()
         self._viewers: set[asyncio.Queue[bytes | None]] = set()
         self._clients: set[asyncio.Task[None]] = set()
         self._source: asyncio.Task[None] | None = None
         self._cache = _TsCache()
+        self._active: asyncio.Task[None] | None = None  # what the viewers get
+        self._next: asyncio.Task[None] | None = None  # what they will get
+        self._started = 0.0
+        self._videos = 0
+
+    @property
+    def running(self) -> bool:
+        """Return whether somebody watches, or did a moment ago."""
+        return self._source is not None
 
     async def url(self) -> str:
         """Return the local address of the live video."""
@@ -365,7 +424,9 @@ class LiveBridge:
             convert = ["-c:v", "copy"]
         else:
             convert = ["-c:v", "libx264", "-preset", "ultrafast", "-tune", "zerolatency",
-                       "-pix_fmt", "yuv420p", "-crf", "26", "-g", str(fps * 2)]  # fmt: skip
+                       "-pix_fmt", "yuv420p", "-crf", "26", "-g", str(fps * 2),
+                       "-maxrate", "3M", "-bufsize", "6M",
+                       "-vf", f"scale=min({LIVE_WIDTH}\\,iw):-2"]  # fmt: skip
         return [
             self._ffmpeg, "-hide_banner", "-loglevel", "error",
             # Not "nobuffer": it drops the first key picture, and what follows is garbled.
@@ -374,6 +435,8 @@ class LiveBridge:
             "-use_wallclock_as_timestamps", "1", "-framerate", str(fps),
             "-f", codec, "-i", "pipe:0", "-an", *convert,
             "-fps_mode", "passthrough", "-muxdelay", "0", "-flush_packets", "1",
+            # Another video goes on where the one before ended, or the players would stop.
+            "-output_ts_offset", f"{self._offset():.3f}",
             "-mpegts_flags", "+pat_pmt_at_frames", "-f", "mpegts", "pipe:1",
         ]  # fmt: skip
 
@@ -416,15 +479,59 @@ class LiveBridge:
             queue.get_nowait()
         queue.put_nowait(None)
 
-    async def _run(self) -> None:
-        """Fetch the video while there are viewers."""
+    def _offset(self) -> float:
+        """Return the time of the first picture of a video, surely after the one before."""
+        self._videos += 1
+        return time.monotonic() - self._started + 0.5 * (self._videos - 1)
+
+    async def switch(self) -> bool:
+        """Go on with what `open_stream` offers now, for all viewers, on the same connections.
+
+        The old video runs until the first picture of the new one. Return whether that came.
+        """
+        if not self.running:
+            return True
+        if self._next:
+            self._next.cancel()
+        came: asyncio.Future[bool] = asyncio.get_running_loop().create_future()
+
+        def ended(task: asyncio.Task[None]) -> None:
+            if not task.cancelled() and (err := task.exception()):
+                self._log("no other video: %s", err)
+            if not came.done():
+                came.set_result(False)
+
+        self._next = task = asyncio.create_task(self._pipe(came))
+        task.add_done_callback(ended)
+        good = False
+        try:
+            async with asyncio.timeout(LIVE_SWITCH):
+                good = await came
+        except TimeoutError:
+            pass
+        finally:
+            if not good:
+                task.cancel()
+            if self._next is task:
+                self._next = None
+        return good
+
+    async def _pipe(self, came: asyncio.Future[bool]) -> None:
+        """Fetch and convert one video. With its first picture it takes over from the one before."""
+        me = asyncio.current_task()
         process: asyncio.subprocess.Process | None = None
         jobs: list[asyncio.Task[None]] = []
 
         async def share(output: asyncio.StreamReader) -> None:
             while data := await output.read(65536):
-                if not self._cache.data:
+                if self._active is not me:
+                    if came.done():
+                        return  # too late
                     self._log("first video for the viewers")
+                    before, self._active, self._cache = self._active, me, _TsCache()
+                    came.set_result(True)
+                    if before:
+                        before.cancel()
                 if not (packets := self._cache.add(data)):
                     continue
                 for queue in tuple(self._viewers):
@@ -455,24 +562,15 @@ class LiveBridge:
                     process.stdin.write(frame.data)
                     await process.stdin.drain()
 
-        async def watch() -> None:
-            idle = 0.0
-            while idle < self.LINGER:
-                await asyncio.sleep(0.5)
-                idle = 0.0 if self._viewers else idle + 0.5
-
-        jobs += [asyncio.create_task(watch()), asyncio.create_task(feed())]
+        jobs.append(asyncio.create_task(feed()))
         try:
-            finished = False
-            while not finished:
+            done: set[asyncio.Task[None]] = set()
+            while not done:  # the second job joins later
                 done, _ = await asyncio.wait(
-                    set(jobs), timeout=5, return_when=asyncio.FIRST_COMPLETED
+                    set(jobs), timeout=1, return_when=asyncio.FIRST_COMPLETED
                 )
-                for job in done:
-                    job.result()
-                    finished = True
-        except (Kp2pError, TimeoutError, OSError) as err:
-            _LOGGER.debug("Live video of channel %s ended: %s", self._channel + 1, err)
+            for job in done:
+                job.result()
         finally:
             for job in jobs:
                 job.cancel()
@@ -481,10 +579,42 @@ class LiveBridge:
                 with suppress(ProcessLookupError):
                     process.kill()
                 await process.wait()
+
+    async def _run(self) -> None:
+        """Offer the video while there are viewers."""
+
+        async def watch() -> None:
+            idle = 0.0
+            while idle < self.LINGER:
+                await asyncio.sleep(0.5)
+                idle = 0.0 if self._viewers else idle + 0.5
+
+        self._started, self._videos = time.monotonic(), 0
+        watcher = asyncio.create_task(watch())
+        pipe = asyncio.create_task(self._pipe(asyncio.get_running_loop().create_future()))
+        try:
+            while True:
+                await asyncio.wait({watcher, pipe}, return_when=asyncio.FIRST_COMPLETED)
+                if watcher.done():
+                    break
+                if self._active is None or self._active is pipe:
+                    pipe.result()
+                    break
+                pipe = self._active  # another quality has taken over
+        except (Kp2pError, TimeoutError, OSError) as err:
+            _LOGGER.debug("Live video of channel %s ended: %s", self._channel + 1, err)
+        finally:
+            jobs = [job for job in (watcher, pipe, self._active, self._next) if job]
+            for job in jobs:
+                job.cancel()
+            await asyncio.gather(*jobs, return_exceptions=True)
+            self._active = None
             self._cache = _TsCache()
             self._source = None
             for queue in tuple(self._viewers):
                 self._end(queue)
+            if self._ended:
+                self._ended()
 
     async def stop(self) -> None:
         """Close the port and every open live video."""

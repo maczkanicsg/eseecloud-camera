@@ -144,7 +144,7 @@ async def test_without_presence_it_always_tells(hass, nvr, entry, phones):
 
 
 async def test_kinds_cameras_and_indoor(hass, nvr, entry, phones):
-    await begin(hass, entry, cameras=["1", "3"], indoor=["3"], open="/lovelace/kamerak")
+    await begin(hass, entry, cameras=["1", "3"], indoor=["3"], open="/lovelace/kamerak", unknown=False)
     await sees(hass, entry, "animal")  # not wanted
     await sees(hass, entry, "person", 1)  # not this camera
     await sees(hass, entry, "vehicle", 2)  # indoors: people only
@@ -254,7 +254,7 @@ async def test_settings(hass, nvr, entry, phones):
     assert (await form(alerts=True, phones=["a"], kinds=["person"]))[1]["errors"] == {"cameras": "no_camera"}
     _, flow = await form(alerts=True, phones=["a"], kinds=["person"], cameras=every, presence=WHO, indoor=["3"], open=" /x ")
     assert flow["type"] is FlowResultType.CREATE_ENTRY and entry.state is ConfigEntryState.LOADED
-    assert entry.options == {"alerts": True, "phones": ["a"], "kinds": ["person"], "cameras": [], "presence": WHO, "indoor": ["3"], "open": "/x", "detect": True}
+    assert entry.options == {"alerts": True, "phones": ["a"], "kinds": ["person"], "cameras": [], "presence": WHO, "indoor": ["3"], "open": "/x", "detect": True, "unknown": True, "keep": "7", "keep_all": False}
     assert state(hass)
     text = json.dumps(await async_get_config_entry_diagnostics(hass, entry))
     assert "anna" not in text and '"a"' not in text

@@ -44,10 +44,12 @@ class Turner:
         hass: HomeAssistant,
         entry_id: str,
         connect: Callable[[], LiveStream],
-        turned: Callable[[int], None],
+        turned: Callable[[int, str | None], None],
+        named: Callable[[int, str], None],
     ) -> None:
         self._connect = connect
-        self._turned = turned  # called with the channel after every movement
+        self._turned = turned  # called with the channel and the position after every movement
+        self._named = named  # called when the place where it looks now gets a name
         self._store: Store[dict[str, list[dict[str, Any]]]] = Store(
             hass, 1, f"{DOMAIN}.positions.{entry_id}"
         )
@@ -91,18 +93,18 @@ class Turner:
             except Kp2pError as err:
                 raise HomeAssistantError(f"The camera could not be turned: {err}") from err
             finally:
-                self._turned(channel)
+                self._turned(channel, None)
 
     async def go(self, channel: int, name: str) -> None:
         """Turn to a saved position."""
-        number = self._find(channel, name)["number"]
+        position = self._find(channel, name)
         if previous := self._ends.pop(channel, None):
             previous.set()
         async with self._locks.setdefault(channel, asyncio.Lock()):
-            await self._send(channel, TURN_POSITION_GO, number)
-        self._turned(channel)
+            await self._send(channel, TURN_POSITION_GO, position["number"])
+        self._turned(channel, position["name"])
         await asyncio.sleep(TURN_THERE)  # it is on its way now
-        self._turned(channel)
+        self._turned(channel, position["name"])
 
     async def save(self, channel: int, name: str) -> None:
         """Save where the camera looks now. A name that exists is saved again."""
@@ -117,6 +119,7 @@ class Turner:
             await self._send(channel, TURN_POSITION_SET, number)
         if not old:
             saved.append({"number": number, "name": name})
+        self._named(channel, old["name"] if old else name)
         await self._keep()
 
     async def delete(self, channel: int, name: str) -> None:

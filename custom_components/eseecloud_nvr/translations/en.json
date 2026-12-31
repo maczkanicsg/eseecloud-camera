@@ -92,13 +92,19 @@
           "kinds": "What should it alert about?",
           "cameras": "Which cameras?",
           "indoor": "Indoor cameras: people only",
-          "open": "Page that a tap opens"
+          "open": "Page that a tap opens",
+          "unknown": "Quiet message when nobody is recognised",
+          "keep": "How long are the pictures of the alerts kept?",
+          "keep_all": "Keep pictures of silent motions too"
         },
         "data_description": {
           "alerts": "This also switches the recognition on.",
           "presence": "People, phones, cars, or a switch of your own. For a house that is not your home, choose its zone. If it is empty, it always alerts.",
           "indoor": "On these, a pet or a car seen through the window causes no alert.",
-          "open": "For example /lovelace/cameras. If it is empty, the camera opens."
+          "open": "For example /lovelace/cameras. If it is empty, the camera opens.",
+          "unknown": "If something moves but no person is recognised, a silent notification with the picture arrives, so that you can look for yourself.",
+          "keep": "They stay on this machine, are left out of backups, and are shown by the card \"EseeCloud Camera, motions\".",
+          "keep_all": "Then every motion is kept, also while somebody is at home or it is muted, so that you can teach it what it missed. An indoor camera will keep pictures of the people who live there. Everybody who may see the camera in Home Assistant can see them."
         }
       }
     }
@@ -120,6 +126,16 @@
         "person": "Person",
         "vehicle": "Vehicle",
         "animal": "Animal"
+      }
+    },
+    "keep": {
+      "options": {
+        "0": "Do not keep them",
+        "1": "1 day",
+        "3": "3 days",
+        "7": "1 week",
+        "14": "2 weeks",
+        "30": "1 month"
       }
     }
   },

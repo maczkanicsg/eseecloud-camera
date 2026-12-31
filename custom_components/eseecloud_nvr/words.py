@@ -14,6 +14,9 @@ WORDS: dict[str, dict[str, str]] = {
         "everybody": "For everybody who gets the alerts.",
         "unmute": "Unmute",
         "unmuted": "🔔 The cameras alert again",
+        "motion": "❔ Motion",
+        "unsure": "I cannot tell what it was.",
+        "like_animal": "It looks like an animal.",
     },
     "hu": {
         "person": "🚨 Ember",
@@ -26,6 +29,9 @@ WORDS: dict[str, dict[str, str]] = {
         "everybody": "Mindenkinél, aki az értesítést kapja.",
         "unmute": "Némítás feloldása",
         "unmuted": "🔔 A kamerák újra jeleznek",
+        "motion": "❔ Mozgás",
+        "unsure": "Nem tudom, mi volt.",
+        "like_animal": "Állatnak látszik.",
     },
     "de": {
         "person": "🚨 Person",
@@ -38,6 +44,9 @@ WORDS: dict[str, dict[str, str]] = {
         "everybody": "Für alle, die die Meldungen bekommen.",
         "unmute": "Stummschaltung aufheben",
         "unmuted": "🔔 Die Kameras melden sich wieder",
+        "motion": "❔ Bewegung",
+        "unsure": "Ich kann nicht erkennen, was es war.",
+        "like_animal": "Sieht nach einem Tier aus.",
     },
     "fr": {
         "person": "🚨 Personne",
@@ -50,6 +59,9 @@ WORDS: dict[str, dict[str, str]] = {
         "everybody": "Pour tous ceux qui reçoivent les alertes.",
         "unmute": "Réactiver les alertes",
         "unmuted": "🔔 Les caméras alertent à nouveau",
+        "motion": "❔ Mouvement",
+        "unsure": "Impossible de dire ce que c'était.",
+        "like_animal": "On dirait un animal.",
     },
     "es": {
         "person": "🚨 Persona",
@@ -62,6 +74,9 @@ WORDS: dict[str, dict[str, str]] = {
         "everybody": "Para todos los que reciben los avisos.",
         "unmute": "Reactivar los avisos",
         "unmuted": "🔔 Las cámaras vuelven a avisar",
+        "motion": "❔ Movimiento",
+        "unsure": "No sé qué ha sido.",
+        "like_animal": "Parece un animal.",
     },
     "it": {
         "person": "🚨 Persona",
@@ -74,6 +89,9 @@ WORDS: dict[str, dict[str, str]] = {
         "everybody": "Per tutti quelli che ricevono gli avvisi.",
         "unmute": "Riattiva gli avvisi",
         "unmuted": "🔔 Le telecamere avvisano di nuovo",
+        "motion": "❔ Movimento",
+        "unsure": "Non so cosa fosse.",
+        "like_animal": "Sembra un animale.",
     },
     "pt": {
         "person": "🚨 Pessoa",
@@ -86,6 +104,9 @@ WORDS: dict[str, dict[str, str]] = {
         "everybody": "Para todos os que recebem os alertas.",
         "unmute": "Reativar os alertas",
         "unmuted": "🔔 As câmaras voltam a alertar",
+        "motion": "❔ Movimento",
+        "unsure": "Não sei o que foi.",
+        "like_animal": "Parece um animal.",
     },
     "nl": {
         "person": "🚨 Persoon",
@@ -98,6 +119,9 @@ WORDS: dict[str, dict[str, str]] = {
         "everybody": "Voor iedereen die de meldingen krijgt.",
         "unmute": "Dempen opheffen",
         "unmuted": "🔔 De camera's melden weer",
+        "motion": "❔ Beweging",
+        "unsure": "Ik kan niet zien wat het was.",
+        "like_animal": "Het lijkt op een dier.",
     },
     "pl": {
         "person": "🚨 Osoba",
@@ -110,6 +134,9 @@ WORDS: dict[str, dict[str, str]] = {
         "everybody": "Dla wszystkich, którzy dostają powiadomienia.",
         "unmute": "Wyłącz wyciszenie",
         "unmuted": "🔔 Kamery znów powiadamiają",
+        "motion": "❔ Ruch",
+        "unsure": "Nie wiem, co to było.",
+        "like_animal": "Wygląda na zwierzę.",
     },
     "cs": {
         "person": "🚨 Osoba",
@@ -122,6 +149,9 @@ WORDS: dict[str, dict[str, str]] = {
         "everybody": "Pro všechny, kdo upozornění dostávají.",
         "unmute": "Zrušit ztlumení",
         "unmuted": "🔔 Kamery opět upozorňují",
+        "motion": "❔ Pohyb",
+        "unsure": "Nevím, co to bylo.",
+        "like_animal": "Vypadá to jako zvíře.",
     },
     "sk": {
         "person": "🚨 Osoba",
@@ -134,6 +164,9 @@ WORDS: dict[str, dict[str, str]] = {
         "everybody": "Pre všetkých, ktorí upozornenia dostávajú.",
         "unmute": "Zrušiť stlmenie",
         "unmuted": "🔔 Kamery opäť upozorňujú",
+        "motion": "❔ Pohyb",
+        "unsure": "Neviem, čo to bolo.",
+        "like_animal": "Vyzerá to ako zviera.",
     },
     "ro": {
         "person": "🚨 Persoană",
@@ -146,6 +179,9 @@ WORDS: dict[str, dict[str, str]] = {
         "everybody": "Pentru toți cei care primesc alertele.",
         "unmute": "Reactivează alertele",
         "unmuted": "🔔 Camerele alertează din nou",
+        "motion": "❔ Mișcare",
+        "unsure": "Nu știu ce a fost.",
+        "like_animal": "Pare un animal.",
     },
 }
 

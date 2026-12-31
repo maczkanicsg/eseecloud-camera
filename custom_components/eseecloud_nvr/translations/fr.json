@@ -92,13 +92,19 @@
           "kinds": "Alerter pour quoi ?",
           "cameras": "Quelles caméras ?",
           "indoor": "Caméras intérieures : personnes seulement",
-          "open": "Page ouverte en touchant l'alerte"
+          "open": "Page ouverte en touchant l'alerte",
+          "unknown": "Message discret si personne n'est reconnu",
+          "keep": "Combien de temps garder les images des alertes ?",
+          "keep_all": "Garder aussi les images des mouvements silencieux"
         },
         "data_description": {
           "alerts": "Cela active aussi la reconnaissance.",
           "presence": "Personnes, téléphones, voitures ou un interrupteur à vous. Pour une maison où vous n'habitez pas, choisissez sa zone. Si c'est vide, l'alerte est toujours envoyée.",
           "indoor": "Avec celles-ci, un animal ou une voiture vue par la fenêtre ne provoque pas d'alerte.",
-          "open": "Par exemple /lovelace/cameras. Si c'est vide, la caméra s'ouvre."
+          "open": "Par exemple /lovelace/cameras. Si c'est vide, la caméra s'ouvre.",
+          "unknown": "Si quelque chose bouge sans qu'une personne soit reconnue, une notification silencieuse arrive avec l'image, pour que vous puissiez regarder vous-même.",
+          "keep": "Elles restent sur cette machine, ne vont pas dans les sauvegardes et s'affichent sur la carte « EseeCloud Camera, mouvements ».",
+          "keep_all": "Chaque mouvement est alors gardé, même si quelqu'un est à la maison ou si le son est coupé, pour que vous puissiez lui apprendre ce qui a été manqué. Une caméra intérieure gardera donc des images des habitants. Toute personne qui peut voir la caméra dans Home Assistant peut les voir."
         }
       }
     }
@@ -120,6 +126,16 @@
         "person": "Personne",
         "vehicle": "Véhicule",
         "animal": "Animal"
+      }
+    },
+    "keep": {
+      "options": {
+        "0": "Ne pas les garder",
+        "1": "1 jour",
+        "3": "3 jours",
+        "7": "1 semaine",
+        "14": "2 semaines",
+        "30": "1 mois"
       }
     }
   },

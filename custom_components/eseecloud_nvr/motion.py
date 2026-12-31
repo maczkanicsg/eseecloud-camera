@@ -38,7 +38,6 @@ from .const import (
     EVENT_PATH,
     KINDS,
     LOW,
-    MAYBE,
     MOTION_ERROR_PAUSE,
     MOTION_INTERVAL,
     MOTION_LOST_AFTER,
@@ -61,6 +60,7 @@ from .const import (
     TRACE_QUIET,
 )
 from .kp2p import Frame
+from .lessons import same as _same
 from .netsdk import NvrError
 
 if TYPE_CHECKING:
@@ -78,6 +78,8 @@ class Seen:
     score: float
     at: datetime
     image: bytes
+    find: dict[str, Any] | None = None
+    hint: dict[str, Any] | None = None  # the surest of those that were not sure enough
 
 
 class Eye:
@@ -173,17 +175,6 @@ class Eye:
             with suppress(ProcessLookupError):
                 process.kill()
             await process.wait()
-
-
-def _same(one: dict[str, Any], other: dict[str, Any]) -> bool:
-    """Return whether two finds are the same thing at the same place."""
-    a, b = one["box"], other["box"]
-    wide = min(a[2], b[2]) - max(a[0], b[0])
-    high = min(a[3], b[3]) - max(a[1], b[1])
-    if one["kind"] != other["kind"] or wide <= 0 or high <= 0:
-        return False
-    common = wide * high
-    return common / (sum((c[2] - c[0]) * (c[3] - c[1]) for c in (a, b)) - common) > 0.5
 
 
 def _low(find: dict[str, Any]) -> bool:
@@ -400,20 +391,33 @@ class Motion:
         found_at = 0.0
         told: str | None = None
         seen: list[dict[str, Any]] = []
+        hint: dict[str, Any] | None = None
+        near: tuple[dict[str, Any], bytes] | None = None  # hardly a person, but it was not there before
+        lessons = self._nvr.lessons
+        sure = {**SURE, PERSON: lessons.sure(channel)}
+        maybe = lessons.maybe(channel)
 
         async def look_at(picture: bytes) -> bool:
             """Remember the best find so far. False: the recognition does not work."""
-            nonlocal best, found_at, known, quiet
+            nonlocal best, found_at, hint, known, near, quiet
             finds = await self.eye.look(picture)
             if finds is None:
                 return False
-            finds = [find for find in finds if find["score"] >= min(SURE[find["kind"]], MAYBE)]
             finds = [find for find in finds if not _low(find)]
+            weak = [find for find in finds if find["kind"] == PERSON]
+            finds = [find for find in finds if find["score"] >= min(sure[find["kind"]], maybe)]
             if finds and quiet:
                 known, quiet = known + (await self.eye.look(quiet) or []), None
             finds = [find for find in finds if not any(_same(find, old) for old in known)]
             finds = [find for find in finds if not self._thing(channel, find)]
-            limits = SURE if self.moving.get(channel) else {**SURE, PERSON: CLEAR}
+            for find in weak:
+                if not hint or find["score"] > hint["score"]:
+                    hint = find
+                if any(_same(find, old) for old in known) or self._thing(channel, find):
+                    continue
+                if not near or find["score"] > near[0]["score"]:
+                    near = find, picture
+            limits = sure if self.moving.get(channel) else {**sure, PERSON: CLEAR}
             unsure = [find for find in finds if find["score"] < limits[find["kind"]]]
             people = [find for find in unsure if find["kind"] == PERSON]
             walkers = self._walkers(channel, people, seen)
@@ -447,7 +451,7 @@ class Motion:
             now = time.monotonic()
             if best and image and told is None and now > found_at + DETECT_GRACE:
                 told = best[0]["kind"]
-                await self._announce(channel, best[0], best[1])
+                await self._announce(channel, best[0], best[1], hint)
             if own and not self.moving.get(channel):
                 if now > self.stirs[channel].at + STIR_CALM or not self.eye.usable:
                     break
@@ -459,9 +463,17 @@ class Motion:
         if own and image is None and not (best and best[0]["kind"] == PERSON):
             best = None
         if best and best[0]["kind"] != told:
-            await self._announce(channel, best[0], best[1])
+            await self._announce(channel, best[0], best[1], hint)
         elif not best and image and self.eye.usable:
-            await self._announce(channel, None, image)
+            await self._announce(channel, None, image, hint)
+        elif near and self._nvr.album.wants_near(channel):  # not told, but one can look at it
+            picture = await self._hass.async_add_executor_job(_picture, near[1], None)
+            self._nvr.background(
+                self._nvr.album.add(
+                    channel, Seen(NOTHING, 0.0, dt_util.utcnow(), picture, None, near[0]), False
+                ),
+                "album",
+            )
         if own:
             self._ready[channel] = time.monotonic() + STIR_BREAK
             if best and image is None:
@@ -470,7 +482,9 @@ class Motion:
     def _thing(self, channel: int, find: dict[str, Any]) -> bool:
         """Return whether this is one of the things that were taken for a person before."""
         still = self._still.get(channel, ())
-        return find["score"] < CLEAR and any(_same(find, thing) for thing in still)
+        return find["score"] < CLEAR and (
+            any(_same(find, thing) for thing in still) or self._nvr.lessons.thing(channel, find)
+        )
 
     def _walkers(
         self,
@@ -501,6 +515,7 @@ class Motion:
         told = False
         seen: list[dict[str, Any]] = []
         first: list[tuple[float, dict[str, Any]]] = []  # perhaps the way began here
+        maybe = self._nvr.lessons.maybe(channel)
         await asyncio.sleep(STIR_WAIT)
         while True:
             past = await self._nvr.memory.pictures(channel, self._looked.get(channel, 0.0))
@@ -508,7 +523,7 @@ class Motion:
                 self._looked[channel] = when
                 if (finds := await self.eye.look(picture)) is None:
                     return
-                people = [f for f in finds if f["kind"] == PERSON and f["score"] >= MAYBE]
+                people = [f for f in finds if f["kind"] == PERSON and f["score"] >= maybe]
                 people = [find for find in people if not _low(find)]
                 sure = [find for find in people if find["score"] >= CLEAR]
                 walkers = sure or self._walkers(channel, people, seen, certain=bool(way))
@@ -545,13 +560,21 @@ class Motion:
                 },
             )
 
-    async def _announce(self, channel: int, find: dict[str, Any] | None, image: bytes) -> None:
+    async def _announce(
+        self,
+        channel: int,
+        find: dict[str, Any] | None,
+        image: bytes,
+        hint: dict[str, Any] | None = None,
+    ) -> None:
         picture = await self._hass.async_add_executor_job(_picture, image, find)
         self.seen[channel] = Seen(
             find["kind"] if find else NOTHING,
             find["score"] if find else 0.0,
             dt_util.utcnow(),
             picture,
+            find,
+            hint,
         )
         if find and find["kind"] == PERSON:
             self._found[channel] = time.monotonic()

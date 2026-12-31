@@ -46,6 +46,8 @@ async def async_get_config_entry_diagnostics(
             "firmware": nvr.info.firmware,
             "max_channels": nvr.info.max_channels,
         },
+        "pictures_kept": len(nvr.album.all()),
+        "learned": nvr.lessons.summary(),
         "last_poll_ok": nvr.last_update_success,
         "last_image_error": nvr.images.last_error,
         "recognition": await _recognition(nvr),
