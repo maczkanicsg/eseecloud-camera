@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import asyncio
 import logging
+from collections.abc import Coroutine
 from dataclasses import dataclass
 
 from homeassistant.components.ffmpeg import get_ffmpeg_manager
@@ -13,6 +15,7 @@ from homeassistant.exceptions import ConfigEntryAuthFailed, ConfigEntryNotReady
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
+from .alerts import Alerts, alerts_wanted
 from .const import (
     CONF_DEVICE_ID,
     CONF_HTTP_PORT,
@@ -22,6 +25,7 @@ from .const import (
     DEFAULT_USERNAME,
     DOMAIN,
     IMAGE_IDLE_REFRESH,
+    OPT_DETECT,
     OPT_H264,
     OPT_IMAGE_QUALITY,
     OPT_LIVE_QUALITY,
@@ -31,6 +35,7 @@ from .const import (
     STREAM_IDS,
 )
 from .kp2p import LiveStream
+from .motion import Motion
 from .netsdk import (
     CameraInfo,
     NetsdkClient,
@@ -40,7 +45,8 @@ from .netsdk import (
     NvrInfo,
 )
 from .scan import async_find_recorders
-from .video import Images, LiveBridge
+from .turn import Turner
+from .video import Images, LiveBridge, Memory
 
 _LOGGER = logging.getLogger(__name__)
 RELOCATE_AFTER = 6  # failed polls
@@ -87,7 +93,7 @@ class NvrCoordinator(DataUpdateCoordinator[NvrData]):
         super().__init__(
             hass, _LOGGER, config_entry=entry, name=DOMAIN, update_interval=POLL_INTERVAL
         )
-        self._client = client_for(hass, dict(entry.data))
+        self.client = client_for(hass, dict(entry.data))
         self._failures = 0
         self._bridges: dict[int, LiveBridge] = {}
         self._known: frozenset[int] | None = None
@@ -98,6 +104,32 @@ class NvrCoordinator(DataUpdateCoordinator[NvrData]):
             lambda job, name: entry.async_create_background_task(hass, job, name),
             self._quality(OPT_IMAGE_QUALITY, QUALITY_HD),
         )
+        self.motion = Motion(self, entry.options.get(OPT_DETECT, True))
+        self.alerts = Alerts(self) if self.motion.eye and alerts_wanted(entry.options) else None
+        self.memory = Memory(
+            self._ffmpeg,
+            self._connection,
+            lambda: self.motion.moving,
+            lambda channel, frame: self.motion.stir(channel, frame),
+        )
+
+        self.turner = Turner(hass, entry.entry_id, self._connection, self._turned)
+
+    def _turned(self, channel: int) -> None:
+        """The camera looks elsewhere: what was seen before does not count, a new image does."""
+        self.motion.turned(channel)
+        self.images.refresh(channel, preview=True)
+        self.images.refresh(channel)
+
+    def background[T](self, job: Coroutine[None, None, T], name: str) -> asyncio.Task[T]:
+        """Run a job that ends with the integration."""
+        return self.config_entry.async_create_background_task(
+            self.hass, job, f"eseecloud_nvr {name}"
+        )
+
+    def motion_cameras(self) -> list[CameraInfo]:
+        """Return the cameras whose motion is known."""
+        return [camera for camera in self.data.cameras if camera.channel in self.motion.moving]
 
     def _quality(self, option: str, default: str) -> int:
         return STREAM_IDS[self.config_entry.options.get(option, default)]
@@ -126,7 +158,8 @@ class NvrCoordinator(DataUpdateCoordinator[NvrData]):
         return await self._bridges[channel].url()
 
     async def async_stop(self) -> None:
-        """Stop all live videos."""
+        """Stop all live videos and the recognition."""
+        await self.motion.stop()
         for bridge in tuple(self._bridges.values()):
             await bridge.stop()
         self._bridges.clear()
@@ -134,7 +167,7 @@ class NvrCoordinator(DataUpdateCoordinator[NvrData]):
     async def _async_setup(self) -> None:
         entry = self.config_entry
         try:
-            self.info = await self._client.info()
+            self.info = await self.client.info()
         except NvrAuthError as err:
             raise ConfigEntryAuthFailed("password rejected") from err
         except NvrConnectionError as err:
@@ -142,13 +175,14 @@ class NvrCoordinator(DataUpdateCoordinator[NvrData]):
             raise ConfigEntryNotReady(str(err)) from err
         except NvrError as err:
             raise ConfigEntryNotReady(str(err)) from err
+        await self.turner.load()
         if self.info.device_id != entry.data[CONF_DEVICE_ID]:
             await self._async_relocate()
             raise ConfigEntryNotReady("another recorder answers at this address")
 
     async def _async_update_data(self) -> NvrData:
         try:
-            data = NvrData(await self._client.cameras(), await self._client.online())
+            data = NvrData(await self.client.cameras(), await self.client.online())
         except NvrAuthError as err:
             raise ConfigEntryAuthFailed("password rejected") from err
         except NvrError as err:

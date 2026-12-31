@@ -4,6 +4,7 @@ import asyncio
 import base64
 import struct
 import subprocess
+import time
 
 from aiohttp import WSMsgType, web
 
@@ -37,6 +38,10 @@ class FakeNvr:
         self.most_open = 0
         self.stops = 0
         self.lives = 0
+        self.recording = dict.fromkeys(range(10), 1)  # 2: something moves
+        self.turns: list[tuple[float, int, int, int]] = []  # when, channel, action, value
+        self.turn_answer = 0
+        self.turn_drops = False  # lose the connection right after a movement has begun
 
     async def start(self) -> None:
         app = web.Application()
@@ -60,7 +65,8 @@ class FakeNvr:
             "Stat/DeviceInfo": {"UID": self.uid, "MAX_CHN": "10", "DeviceModel": "K8510-W", "FWVersion": "1"},
             "Channel/IPCamInfo": [{"ID": c, "Enable": str(c in self.enabled), "Modelname": "X"} for c in channels],
             "Stream": {"Title": [{"ID": c, "Text": f"CAM{c + 1}"} for c in channels]},
-            "Stat/IPC": [{"ID": c, "BcamOnline": str(c in self.enabled), "Status": ""} for c in channels],
+            "Stat/IPC": [{"ID": c, "BcamOnline": str(c in self.enabled), "Status": "",
+                          **({"RecordingState": str(self.recording[c])} if c in self.recording else {})} for c in channels],
         }[request.match_info["rest"]])  # fmt: skip
 
     async def ws(self, request: web.Request) -> web.WebSocketResponse:
@@ -118,6 +124,12 @@ class FakeNvr:
                     if command == k.API_LOGIN:
                         good = data[56:] == k._field("admin") + k._field(self.password)
                         await api(k.API_LOGIN_OK, 0 if good else -20)
+                    elif command == k.API_TURN:
+                        channel, action, value, _ = struct.unpack_from("<IIII", data, 56)
+                        self.turns.append((time.monotonic(), channel, action, value))
+                        await api(k.API_TURN_OK, self.turn_answer)
+                        if self.turn_drops and action:
+                            await ws.close()
                     elif command == k.API_LIVE:
                         channel, stream, action = struct.unpack_from("<III", data, 56)
                         if sender:

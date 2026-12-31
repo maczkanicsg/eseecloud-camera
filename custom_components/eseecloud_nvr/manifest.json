@@ -2,7 +2,8 @@
   "domain": "eseecloud_nvr",
   "name": "EseeCloud Camera",
   "after_dependencies": [
-    "go2rtc"
+    "go2rtc",
+    "mobile_app"
   ],
   "codeowners": [
     "@maczkanicsg"
@@ -28,5 +29,5 @@
   "iot_class": "local_polling",
   "issue_tracker": "https://github.com/maczkanicsg/eseecloud-camera/issues",
   "requirements": [],
-  "version": "0.4.0"
+  "version": "0.7.0"
 }

@@ -56,17 +56,49 @@
     }
   },
   "options": {
+    "error": {
+      "no_phone": "Wähle mindestens ein Handy. Darauf muss die Home-Assistant-App sein.",
+      "no_kind": "Wähle mindestens eins.",
+      "no_camera": "Wähle mindestens eine Kamera."
+    },
     "step": {
       "init": {
-        "title": "Bildqualität",
+        "title": "Einstellungen",
+        "menu_options": {
+          "picture": "Bilder und Bewegung",
+          "alerts": "Meldungen aufs Handy"
+        }
+      },
+      "picture": {
+        "title": "Bild und Bewegung",
         "data": {
           "image_quality": "Standbild",
           "live_quality": "Live-Video",
-          "h264": "Live-Video umwandeln, damit es auf jedem Handy läuft"
+          "h264": "Live-Video umwandeln, damit es auf jedem Handy läuft",
+          "detect": "Erkennen, was sich bewegt hat"
         },
         "data_description": {
           "live_quality": "Hohe Qualität startet langsamer und braucht mehr Rechenleistung.",
-          "h264": "Nur ausschalten, wenn alle deine Geräte H.265-Video abspielen können."
+          "h264": "Nur ausschalten, wenn alle deine Geräte H.265-Video abspielen können.",
+          "detect": "Unterscheidet Personen, Fahrzeuge und Tiere von harmloser Bewegung. Läuft auf diesem Gerät, kein Bild verlässt es."
+        }
+      },
+      "alerts": {
+        "title": "Meldungen aufs Handy",
+        "data": {
+          "alerts": "Melden, wenn jemand am Haus ist",
+          "phones": "Wer bekommt die Meldungen?",
+          "presence": "Nicht melden, solange davon jemand zu Hause ist",
+          "kinds": "Was soll gemeldet werden?",
+          "cameras": "Welche Kameras?",
+          "indoor": "Kameras im Haus: nur Personen",
+          "open": "Seite, die beim Antippen aufgeht"
+        },
+        "data_description": {
+          "alerts": "Das schaltet auch die Erkennung ein.",
+          "presence": "Personen, Handys, Autos oder ein eigener Schalter. Für ein Haus, das nicht dein Zuhause ist, wähle dessen Zone. Ist es leer, wird immer gemeldet.",
+          "indoor": "Bei diesen gibt es keine Meldung wegen eines Haustiers oder eines Autos vor dem Fenster.",
+          "open": "Zum Beispiel /lovelace/kameras. Ist es leer, geht die Kamera auf."
         }
       }
     }
@@ -81,6 +113,56 @@
     "recorder": {
       "options": {
         "manual": "Ich gebe die Adresse selbst ein"
+      }
+    },
+    "kind": {
+      "options": {
+        "person": "Person",
+        "vehicle": "Fahrzeug",
+        "animal": "Tier"
+      }
+    }
+  },
+  "entity": {
+    "event": {
+      "recognition": {
+        "name": "Erkennung",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "person": "Person",
+              "vehicle": "Fahrzeug",
+              "animal": "Tier",
+              "nothing": "Harmlos"
+            }
+          },
+          "score": {
+            "name": "Sicherheit (%)"
+          }
+        }
+      }
+    },
+    "image": {
+      "last_motion": {
+        "name": "Letzte Bewegung"
+      }
+    },
+    "sensor": {
+      "alerts": {
+        "name": "Meldungen",
+        "state": {
+          "active": "Aktiv",
+          "muted": "Stumm",
+          "home": "Jemand ist zu Hause"
+        },
+        "state_attributes": {
+          "until": {
+            "name": "Stumm bis"
+          },
+          "at_home": {
+            "name": "Zu Hause"
+          }
+        }
       }
     }
   }

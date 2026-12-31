@@ -56,17 +56,49 @@
     }
   },
   "options": {
+    "error": {
+      "no_phone": "Escolha pelo menos um telemóvel. Precisa da aplicação Home Assistant.",
+      "no_kind": "Escolha pelo menos um.",
+      "no_camera": "Escolha pelo menos uma câmara."
+    },
     "step": {
       "init": {
-        "title": "Qualidade da imagem",
+        "title": "Definições",
+        "menu_options": {
+          "picture": "Imagens e movimento",
+          "alerts": "Alertas nos telemóveis"
+        }
+      },
+      "picture": {
+        "title": "Imagem e movimento",
         "data": {
           "image_quality": "Imagem fixa",
           "live_quality": "Vídeo em direto",
-          "h264": "Converter o vídeo em direto para funcionar em qualquer telemóvel"
+          "h264": "Converter o vídeo em direto para funcionar em qualquer telemóvel",
+          "detect": "Reconhecer o que se moveu"
         },
         "data_description": {
           "live_quality": "A qualidade alta demora mais a começar e exige mais processador.",
-          "h264": "Desligue apenas se todos os seus dispositivos reproduzirem vídeo H.265."
+          "h264": "Desligue apenas se todos os seus dispositivos reproduzirem vídeo H.265.",
+          "detect": "Distingue pessoas, veículos e animais de um movimento sem importância. Funciona neste equipamento, nenhuma imagem sai dele."
+        }
+      },
+      "alerts": {
+        "title": "Alertas nos telemóveis",
+        "data": {
+          "alerts": "Alertar quando houver alguém junto à casa",
+          "phones": "Quem recebe os alertas?",
+          "presence": "Não alertar enquanto algum destes estiver em casa",
+          "kinds": "Alertar sobre o quê?",
+          "cameras": "Que câmaras?",
+          "indoor": "Câmaras interiores: só pessoas",
+          "open": "Página que se abre ao tocar"
+        },
+        "data_description": {
+          "alerts": "Isto também liga o reconhecimento.",
+          "presence": "Pessoas, telemóveis, carros ou um interruptor seu. Para uma casa onde não mora, escolha a zona dela. Se estiver vazio, alerta sempre.",
+          "indoor": "Nestas, um animal de estimação ou um carro visto pela janela não provoca alertas.",
+          "open": "Por exemplo /lovelace/camaras. Se estiver vazio, abre-se a câmara."
         }
       }
     }
@@ -81,6 +113,56 @@
     "recorder": {
       "options": {
         "manual": "Introduzir o endereço"
+      }
+    },
+    "kind": {
+      "options": {
+        "person": "Pessoa",
+        "vehicle": "Veículo",
+        "animal": "Animal"
+      }
+    }
+  },
+  "entity": {
+    "event": {
+      "recognition": {
+        "name": "Reconhecimento",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "person": "Pessoa",
+              "vehicle": "Veículo",
+              "animal": "Animal",
+              "nothing": "Sem importância"
+            }
+          },
+          "score": {
+            "name": "Certeza (%)"
+          }
+        }
+      }
+    },
+    "image": {
+      "last_motion": {
+        "name": "Último movimento"
+      }
+    },
+    "sensor": {
+      "alerts": {
+        "name": "Alertas",
+        "state": {
+          "active": "Ativos",
+          "muted": "Silenciados",
+          "home": "Está alguém em casa"
+        },
+        "state_attributes": {
+          "until": {
+            "name": "Silenciados até"
+          },
+          "at_home": {
+            "name": "Em casa"
+          }
+        }
       }
     }
   }

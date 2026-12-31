@@ -16,6 +16,8 @@ from yarl import URL
 
 from .const import REQUEST_TIMEOUT
 
+RECORDING_EVENT = 2
+
 
 class NvrError(Exception):
     """Base error."""
@@ -150,6 +152,18 @@ class NetsdkClient:
             int(item["ID"]): _bool(item.get("BcamOnline"))
             or "success" in str(item.get("Status", "")).lower()
             for item in _items(await self._get("/netsdk/Stat/IPC"))
+        }
+
+    async def moving(self) -> dict[int, bool]:
+        """Return for which channels something moves, according to the recorder.
+
+        RecordingState: 0 no recording, 1 continuous recording, 2 recording because of an event.
+        Recorders that do not report it are left out.
+        """
+        return {
+            int(item["ID"]): _int(item["RecordingState"]) == RECORDING_EVENT
+            for item in _items(await self._get("/netsdk/Stat/IPC"))
+            if item.get("RecordingState") not in (None, "")
         }
 
 

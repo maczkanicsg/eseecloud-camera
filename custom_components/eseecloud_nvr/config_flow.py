@@ -16,9 +16,14 @@ from homeassistant.config_entries import (
 )
 from homeassistant.const import CONF_HOST, CONF_PASSWORD, CONF_USERNAME
 from homeassistant.core import callback
+from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.selector import (
     BooleanSelector,
+    DeviceSelector,
+    DeviceSelectorConfig,
+    EntitySelector,
+    EntitySelectorConfig,
     SelectOptionDict,
     SelectSelector,
     SelectSelectorConfig,
@@ -29,16 +34,30 @@ from homeassistant.helpers.selector import (
 )
 from homeassistant.helpers.service_info.dhcp import DhcpServiceInfo
 
+from .alerts import MOBILE_APP
 from .const import (
+    ANIMAL,
     CONF_DEVICE_ID,
     DEFAULT_KP2P_PORT,
     DEFAULT_USERNAME,
     DOMAIN,
+    KINDS_TOLD,
+    OPT_ALERTS,
+    OPT_CAMERAS,
+    OPT_DETECT,
     OPT_H264,
     OPT_IMAGE_QUALITY,
+    OPT_INDOOR,
+    OPT_KINDS,
     OPT_LIVE_QUALITY,
+    OPT_OPEN,
+    OPT_PHONES,
+    OPT_PRESENCE,
+    PERSON,
+    PRESENCE_KINDS,
     QUALITY_HD,
     QUALITY_SD,
+    VEHICLE,
 )
 from .coordinator import async_is_same_recorder, client_for
 from .kp2p import probe
@@ -223,15 +242,106 @@ class EseeCloudConfigFlow(ConfigFlow, domain=DOMAIN):
 
 
 class EseeCloudOptionsFlow(OptionsFlow):
-    """Picture quality."""
+    """Pictures and recognition; alerts to the phones."""
 
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        """Show the options."""
+        """Choose what to change."""
+        return self.async_show_menu(step_id="init", menu_options=["picture", "alerts"])
+
+    def _save(self, changed: dict[str, Any]) -> ConfigFlowResult:
+        return self.async_create_entry(data={**self.config_entry.options, **changed})
+
+    def _cameras(self) -> list[SelectOptionDict]:
+        """Return the cameras by number, also while the recorder cannot be reached."""
+        found = {}
+        for device in dr.async_entries_for_config_entry(
+            dr.async_get(self.hass), self.config_entry.entry_id
+        ):
+            for _, name in device.identifiers:
+                number = name.removeprefix(f"{self.config_entry.data[CONF_DEVICE_ID]}_")
+                if number.isdecimal() and number != name:
+                    found[int(number) + 1] = device.name_by_user or device.name or number
+        return [SelectOptionDict(value=str(n), label=found[n]) for n in sorted(found)]
+
+    async def async_step_alerts(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Who is told, about what, and whose presence keeps it silent."""
+        errors: dict[str, str] = {}
+        cameras = self._cameras()
         if user_input is not None:
-            return self.async_create_entry(data=user_input)
+            on = user_input[OPT_ALERTS]
+            if on and not user_input.get(OPT_PHONES):
+                errors[OPT_PHONES] = "no_phone"
+            elif on and not user_input.get(OPT_KINDS):
+                errors[OPT_KINDS] = "no_kind"
+            elif on and not user_input.get(OPT_CAMERAS):
+                errors[OPT_CAMERAS] = "no_camera"
+            else:
+                chosen = user_input.get(OPT_CAMERAS, [])
+                if len(chosen) == len(cameras):
+                    chosen = []  # all, and those that are added later too
+                return self._save(
+                    {
+                        OPT_PRESENCE: [],
+                        OPT_INDOOR: [],
+                        **user_input,
+                        OPT_CAMERAS: chosen,
+                        OPT_OPEN: user_input.get(OPT_OPEN, "").strip(),
+                        **({OPT_DETECT: True} if on else {}),
+                    }
+                )
+        now = self.config_entry.options
+        which = SelectSelector(
+            SelectSelectorConfig(options=cameras, multiple=True, mode=SelectSelectorMode.LIST)
+        )
+        every = [camera["value"] for camera in cameras]
+        shown = {
+            OPT_ALERTS: now.get(OPT_ALERTS, True),
+            OPT_PHONES: now.get(OPT_PHONES, []),
+            OPT_PRESENCE: now.get(OPT_PRESENCE, []),
+            OPT_KINDS: now.get(OPT_KINDS, KINDS_TOLD),
+            OPT_CAMERAS: [n for n in now.get(OPT_CAMERAS, []) if n in every] or every,
+            OPT_INDOOR: [n for n in now.get(OPT_INDOOR, []) if n in every],
+            OPT_OPEN: now.get(OPT_OPEN, ""),
+        }
+        schema = vol.Schema(
+            {
+                vol.Required(OPT_ALERTS): BooleanSelector(),
+                vol.Optional(OPT_PHONES): DeviceSelector(
+                    DeviceSelectorConfig(integration=MOBILE_APP, multiple=True)
+                ),
+                vol.Optional(OPT_PRESENCE): EntitySelector(
+                    EntitySelectorConfig(domain=PRESENCE_KINDS, multiple=True)
+                ),
+                vol.Optional(OPT_KINDS): SelectSelector(
+                    SelectSelectorConfig(
+                        options=[PERSON, VEHICLE, ANIMAL],
+                        multiple=True,
+                        translation_key="kind",
+                        mode=SelectSelectorMode.LIST,
+                    )
+                ),
+                vol.Optional(OPT_CAMERAS): which,
+                vol.Optional(OPT_INDOOR): which,
+                vol.Optional(OPT_OPEN): TextSelector(),
+            }
+        )
+        return self.async_show_form(
+            step_id="alerts",
+            data_schema=self.add_suggested_values_to_schema(schema, user_input or shown),
+            errors=errors,
+        )
+
+    async def async_step_picture(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Picture quality and recognition."""
+        if user_input is not None:
+            if not user_input[OPT_DETECT]:  # without it there is nothing to tell
+                user_input[OPT_ALERTS] = False
+            return self._save(user_input)
         now = self.config_entry.options
         return self.async_show_form(
-            step_id="init",
+            step_id="picture",
             data_schema=vol.Schema(
                 {
                     vol.Required(
@@ -241,6 +351,7 @@ class EseeCloudOptionsFlow(OptionsFlow):
                         OPT_LIVE_QUALITY, default=now.get(OPT_LIVE_QUALITY, QUALITY_SD)
                     ): QUALITY,
                     vol.Required(OPT_H264, default=now.get(OPT_H264, True)): BooleanSelector(),
+                    vol.Required(OPT_DETECT, default=now.get(OPT_DETECT, True)): BooleanSelector(),
                 }
             ),
         )

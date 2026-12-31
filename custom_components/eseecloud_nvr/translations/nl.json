@@ -56,17 +56,49 @@
     }
   },
   "options": {
+    "error": {
+      "no_phone": "Kies minstens één telefoon. Daar moet de Home Assistant-app op staan.",
+      "no_kind": "Kies er minstens één.",
+      "no_camera": "Kies minstens één camera."
+    },
     "step": {
       "init": {
-        "title": "Beeldkwaliteit",
+        "title": "Instellingen",
+        "menu_options": {
+          "picture": "Beelden en beweging",
+          "alerts": "Meldingen op telefoons"
+        }
+      },
+      "picture": {
+        "title": "Beeld en beweging",
         "data": {
           "image_quality": "Stilstaand beeld",
           "live_quality": "Livevideo",
-          "h264": "Livevideo omzetten zodat elke telefoon het kan afspelen"
+          "h264": "Livevideo omzetten zodat elke telefoon het kan afspelen",
+          "detect": "Herkennen wat er bewoog"
         },
         "data_description": {
           "live_quality": "Hoge kwaliteit start langzamer en vraagt meer rekenkracht.",
-          "h264": "Zet dit alleen uit als al je apparaten H.265-video kunnen afspelen."
+          "h264": "Zet dit alleen uit als al je apparaten H.265-video kunnen afspelen.",
+          "detect": "Onderscheidt personen, voertuigen en dieren van onschuldige beweging. Draait op dit apparaat, geen beeld verlaat het."
+        }
+      },
+      "alerts": {
+        "title": "Meldingen op telefoons",
+        "data": {
+          "alerts": "Melden als er iemand bij het huis is",
+          "phones": "Wie krijgt de meldingen?",
+          "presence": "Niet melden zolang een van deze thuis is",
+          "kinds": "Waarvoor moet het melden?",
+          "cameras": "Welke camera's?",
+          "indoor": "Camera's binnen: alleen personen",
+          "open": "Pagina die opent bij aantikken"
+        },
+        "data_description": {
+          "alerts": "Dit zet ook de herkenning aan.",
+          "presence": "Personen, telefoons, auto's of een eigen schakelaar. Kies voor een huis waar je niet woont de zone ervan. Is het leeg, dan meldt het altijd.",
+          "indoor": "Bij deze geeft een huisdier of een auto achter het raam geen melding.",
+          "open": "Bijvoorbeeld /lovelace/cameras. Is het leeg, dan opent de camera."
         }
       }
     }
@@ -81,6 +113,56 @@
     "recorder": {
       "options": {
         "manual": "Ik voer het adres zelf in"
+      }
+    },
+    "kind": {
+      "options": {
+        "person": "Persoon",
+        "vehicle": "Voertuig",
+        "animal": "Dier"
+      }
+    }
+  },
+  "entity": {
+    "event": {
+      "recognition": {
+        "name": "Herkenning",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "person": "Persoon",
+              "vehicle": "Voertuig",
+              "animal": "Dier",
+              "nothing": "Onschuldig"
+            }
+          },
+          "score": {
+            "name": "Zekerheid (%)"
+          }
+        }
+      }
+    },
+    "image": {
+      "last_motion": {
+        "name": "Laatste beweging"
+      }
+    },
+    "sensor": {
+      "alerts": {
+        "name": "Meldingen",
+        "state": {
+          "active": "Actief",
+          "muted": "Gedempt",
+          "home": "Er is iemand thuis"
+        },
+        "state_attributes": {
+          "until": {
+            "name": "Gedempt tot"
+          },
+          "at_home": {
+            "name": "Thuis"
+          }
+        }
       }
     }
   }

@@ -56,17 +56,49 @@
     }
   },
   "options": {
+    "error": {
+      "no_phone": "Vyberte alespoň jeden telefon. Musí mít aplikaci Home Assistant.",
+      "no_kind": "Vyberte alespoň jedno.",
+      "no_camera": "Vyberte alespoň jednu kameru."
+    },
     "step": {
       "init": {
-        "title": "Kvalita obrazu",
+        "title": "Nastavení",
+        "menu_options": {
+          "picture": "Obraz a pohyb",
+          "alerts": "Upozornění na telefony"
+        }
+      },
+      "picture": {
+        "title": "Obraz a pohyb",
         "data": {
           "image_quality": "Snímek",
           "live_quality": "Živé video",
-          "h264": "Převádět živé video, aby fungovalo v každém telefonu"
+          "h264": "Převádět živé video, aby fungovalo v každém telefonu",
+          "detect": "Rozpoznat, co se pohnulo"
         },
         "data_description": {
           "live_quality": "Vysoká kvalita se spouští pomaleji a více zatěžuje procesor.",
-          "h264": "Vypněte jen tehdy, když všechna vaše zařízení přehrají video H.265."
+          "h264": "Vypněte jen tehdy, když všechna vaše zařízení přehrají video H.265.",
+          "detect": "Odliší osoby, vozidla a zvířata od neškodného pohybu. Běží na tomto zařízení, žádný obrázek je neopustí."
+        }
+      },
+      "alerts": {
+        "title": "Upozornění na telefony",
+        "data": {
+          "alerts": "Upozornit, když je někdo u domu",
+          "phones": "Kdo dostane upozornění?",
+          "presence": "Neupozorňovat, dokud je někdo z těchto doma",
+          "kinds": "Na co upozornit?",
+          "cameras": "Které kamery?",
+          "indoor": "Kamery uvnitř: jen osoby",
+          "open": "Stránka, která se otevře po klepnutí"
+        },
+        "data_description": {
+          "alerts": "Tím se zapne i rozpoznávání.",
+          "presence": "Osoby, telefony, auta nebo vlastní přepínač. Pro dům, kde nebydlíte, vyberte jeho zónu. Když je prázdné, upozorní vždy.",
+          "indoor": "U těchto domácí mazlíček ani auto za oknem upozornění nevyvolá.",
+          "open": "Například /lovelace/kamery. Když je prázdné, otevře se kamera."
         }
       }
     }
@@ -81,6 +113,56 @@
     "recorder": {
       "options": {
         "manual": "Zadám adresu ručně"
+      }
+    },
+    "kind": {
+      "options": {
+        "person": "Osoba",
+        "vehicle": "Vozidlo",
+        "animal": "Zvíře"
+      }
+    }
+  },
+  "entity": {
+    "event": {
+      "recognition": {
+        "name": "Rozpoznání",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "person": "Osoba",
+              "vehicle": "Vozidlo",
+              "animal": "Zvíře",
+              "nothing": "Neškodné"
+            }
+          },
+          "score": {
+            "name": "Jistota (%)"
+          }
+        }
+      }
+    },
+    "image": {
+      "last_motion": {
+        "name": "Poslední pohyb"
+      }
+    },
+    "sensor": {
+      "alerts": {
+        "name": "Upozornění",
+        "state": {
+          "active": "Aktivní",
+          "muted": "Ztlumeno",
+          "home": "Někdo je doma"
+        },
+        "state_attributes": {
+          "until": {
+            "name": "Ztlumeno do"
+          },
+          "at_home": {
+            "name": "Doma"
+          }
+        }
       }
     }
   }

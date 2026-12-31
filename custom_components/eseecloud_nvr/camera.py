@@ -4,17 +4,29 @@ from __future__ import annotations
 
 from typing import Any
 
+import voluptuous as vol
 from homeassistant.components.camera import Camera, CameraEntityFeature
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers.device_registry import DeviceInfo
+from homeassistant.helpers import config_validation as cv
+from homeassistant.helpers import entity_platform
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
-from .const import ATTR_IMAGE_TIME, ATTR_PREVIEW_TIME, DOMAIN, MANUFACTURER, PREVIEW_WIDTH
+from .const import (
+    ATTR_IMAGE_TIME,
+    ATTR_POSITIONS,
+    ATTR_PREVIEW_TIME,
+    MANUFACTURER,
+    PREVIEW_WIDTH,
+    TURN_MOST,
+)
 from .coordinator import NvrCoordinator, NvrEntry
-from .netsdk import CameraInfo, default_name
+from .entity import camera_device
+from .netsdk import CameraInfo
+from .turn import DIRECTIONS, STOP
 
 PARALLEL_UPDATES = 0
+NAME = vol.All(cv.string, vol.Strip, vol.Length(1, 24))
 
 
 async def async_setup_entry(
@@ -22,9 +34,23 @@ async def async_setup_entry(
 ) -> None:
     """Add every camera that is paired with the recorder."""
     async_add_entities(
-        NvrCamera(entry.runtime_data, camera, default_name(camera.title, hass.config.language))
-        for camera in entry.runtime_data.data.cameras
+        NvrCamera(entry.runtime_data, camera) for camera in entry.runtime_data.data.cameras
     )
+    actions = entity_platform.async_get_current_platform()
+    actions.async_register_entity_service(
+        "turn",
+        {
+            vol.Required("direction"): vol.In([*DIRECTIONS, STOP]),
+            vol.Optional("seconds", default=0.3): vol.All(
+                vol.Coerce(float), vol.Range(0.1, TURN_MOST)
+            ),
+        },
+        "async_turn",
+    )
+    for action in ("go_to_position", "save_position", "delete_position"):
+        actions.async_register_entity_service(
+            action, {vol.Required("name"): NAME}, f"async_{action}"
+        )
 
 
 class NvrCamera(CoordinatorEntity[NvrCoordinator], Camera):
@@ -34,23 +60,16 @@ class NvrCamera(CoordinatorEntity[NvrCoordinator], Camera):
     _attr_name = None
     _attr_supported_features = CameraEntityFeature.STREAM
     _attr_brand = MANUFACTURER
-    _unrecorded_attributes = frozenset({ATTR_IMAGE_TIME, ATTR_PREVIEW_TIME})
+    _unrecorded_attributes = frozenset({ATTR_IMAGE_TIME, ATTR_PREVIEW_TIME, ATTR_POSITIONS})
 
-    def __init__(self, coordinator: NvrCoordinator, camera: CameraInfo, name: str) -> None:
+    def __init__(self, coordinator: NvrCoordinator, camera: CameraInfo) -> None:
         CoordinatorEntity.__init__(self, coordinator)
         Camera.__init__(self)
         nvr = coordinator.info.device_id
         self._channel = camera.channel
         self._attr_model = camera.model
         self._attr_unique_id = f"{nvr}_{camera.channel}"
-        self._attr_device_info = DeviceInfo(
-            identifiers={(DOMAIN, f"{nvr}_{camera.channel}")},
-            manufacturer=MANUFACTURER,
-            model=camera.model,
-            sw_version=camera.firmware,
-            name=name,
-            via_device_id=coordinator.nvr_device_id,
-        )
+        self._attr_device_info = camera_device(coordinator, camera)
 
     async def async_added_to_hass(self) -> None:
         """Announce new images, so that the card can show them at once."""
@@ -66,13 +85,14 @@ class NvrCamera(CoordinatorEntity[NvrCoordinator], Camera):
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
-        """Return when the still images were taken."""
+        """Return when the still images were taken, and the saved positions."""
         images = self.coordinator.images
         final = images.taken(self._channel)
         small = images.taken(self._channel, preview=True)
         return {
             ATTR_IMAGE_TIME: final.isoformat(timespec="seconds") if final else None,
             ATTR_PREVIEW_TIME: small.isoformat(timespec="seconds") if small else None,
+            ATTR_POSITIONS: self.coordinator.turner.positions(self._channel),
         }
 
     async def async_camera_image(
@@ -81,6 +101,24 @@ class NvrCamera(CoordinatorEntity[NvrCoordinator], Camera):
         """Return the still image: at once and small if that is enough, else the final one."""
         preview = width is not None and width <= PREVIEW_WIDTH
         return await self.coordinator.images.get(self._channel, preview=preview)
+
+    async def async_turn(self, direction: str, seconds: float) -> None:
+        """Turn for so long, or stop."""
+        await self.coordinator.turner.turn(self._channel, direction, seconds)
+
+    async def async_go_to_position(self, name: str) -> None:
+        """Turn to a saved position."""
+        await self.coordinator.turner.go(self._channel, name)
+
+    async def async_save_position(self, name: str) -> None:
+        """Save where the camera looks now."""
+        await self.coordinator.turner.save(self._channel, name)
+        self.async_write_ha_state()
+
+    async def async_delete_position(self, name: str) -> None:
+        """Forget a saved position."""
+        await self.coordinator.turner.delete(self._channel, name)
+        self.async_write_ha_state()
 
     async def stream_source(self) -> str | None:
         """Return the local address of the live video."""

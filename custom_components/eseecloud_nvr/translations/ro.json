@@ -56,17 +56,49 @@
     }
   },
   "options": {
+    "error": {
+      "no_phone": "Alege cel puțin un telefon. Are nevoie de aplicația Home Assistant.",
+      "no_kind": "Alege cel puțin una.",
+      "no_camera": "Alege cel puțin o cameră."
+    },
     "step": {
       "init": {
-        "title": "Calitatea imaginii",
+        "title": "Setări",
+        "menu_options": {
+          "picture": "Imagini și mișcare",
+          "alerts": "Alerte pe telefoane"
+        }
+      },
+      "picture": {
+        "title": "Imagine și mișcare",
         "data": {
           "image_quality": "Imagine statică",
           "live_quality": "Video în direct",
-          "h264": "Convertește imaginea în direct pentru orice telefon"
+          "h264": "Convertește imaginea în direct pentru orice telefon",
+          "detect": "Recunoaște ce s-a mișcat"
         },
         "data_description": {
           "live_quality": "Calitatea înaltă pornește mai greu și folosește mai mult procesorul.",
-          "h264": "Dezactivează doar dacă toate dispozitivele tale redau video H.265."
+          "h264": "Dezactivează doar dacă toate dispozitivele tale redau video H.265.",
+          "detect": "Deosebește persoanele, vehiculele și animalele de o mișcare inofensivă. Rulează pe acest dispozitiv, nicio imagine nu îl părăsește."
+        }
+      },
+      "alerts": {
+        "title": "Alerte pe telefoane",
+        "data": {
+          "alerts": "Alertează când este cineva lângă casă",
+          "phones": "Cine primește alertele?",
+          "presence": "Nu alerta cât timp unul dintre aceștia este acasă",
+          "kinds": "Pentru ce să alerteze?",
+          "cameras": "Ce camere?",
+          "indoor": "Camere de interior: doar persoane",
+          "open": "Pagina deschisă la atingere"
+        },
+        "data_description": {
+          "alerts": "Aceasta pornește și recunoașterea.",
+          "presence": "Persoane, telefoane, mașini sau un comutator propriu. Pentru o casă în care nu locuiești, alege zona ei. Dacă e gol, alertează mereu.",
+          "indoor": "La acestea, un animal de companie sau o mașină văzută pe geam nu provoacă alerte.",
+          "open": "De exemplu /lovelace/camere. Dacă e gol, se deschide camera."
         }
       }
     }
@@ -81,6 +113,56 @@
     "recorder": {
       "options": {
         "manual": "Introduc eu adresa"
+      }
+    },
+    "kind": {
+      "options": {
+        "person": "Persoană",
+        "vehicle": "Vehicul",
+        "animal": "Animal"
+      }
+    }
+  },
+  "entity": {
+    "event": {
+      "recognition": {
+        "name": "Recunoaștere",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "person": "Persoană",
+              "vehicle": "Vehicul",
+              "animal": "Animal",
+              "nothing": "Inofensiv"
+            }
+          },
+          "score": {
+            "name": "Certitudine (%)"
+          }
+        }
+      }
+    },
+    "image": {
+      "last_motion": {
+        "name": "Ultima mișcare"
+      }
+    },
+    "sensor": {
+      "alerts": {
+        "name": "Alerte",
+        "state": {
+          "active": "Active",
+          "muted": "Oprite temporar",
+          "home": "Cineva este acasă"
+        },
+        "state_attributes": {
+          "until": {
+            "name": "Oprite până la"
+          },
+          "at_home": {
+            "name": "Acasă"
+          }
+        }
       }
     }
   }

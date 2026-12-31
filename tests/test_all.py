@@ -27,6 +27,17 @@ import pytest
 from PIL import Image
 
 
+@pytest.fixture(autouse=True)
+def _no_memory(request, monkeypatch):
+    """These tests count connections; the memory has one of its own (see test_motion)."""
+    if request.module.__name__.endswith("test_all"):
+
+        async def nothing(self):
+            pass
+
+        monkeypatch.setattr(video.Memory, "run", nothing)
+
+
 async def setup(hass, entry, language="hu"):
     hass.config.language = language
     entry.add_to_hass(hass)
@@ -70,7 +81,8 @@ async def test_protocol(hass, nvr):
 async def test_finds_the_cameras_by_itself(hass, nvr, entry):
     await setup(hass, entry)
     assert entry.state is ConfigEntryState.LOADED
-    cameras = er.async_entries_for_config_entry(er.async_get(hass), entry.entry_id)
+    entities = er.async_entries_for_config_entry(er.async_get(hass), entry.entry_id)
+    cameras = [e for e in entities if e.domain == "camera"]
     assert sorted(c.entity_id for c in cameras) == [f"camera.kamera_{n}" for n in (1, 2, 3, 4)]
     assert hass.states.get("camera.kamera_2").attributes["friendly_name"] == "Kamera 2"
     await rest(entry)
@@ -304,6 +316,7 @@ async def test_options_and_diagnostics(hass, nvr, entry):
     text = json.dumps(await async_get_config_entry_diagnostics(hass, entry))
     assert PASSWORD not in text and "127.0.0.1" not in text and nvr.uid not in text
     flow = await hass.config_entries.options.async_init(entry.entry_id)
+    flow = await hass.config_entries.options.async_configure(flow["flow_id"], {"next_step_id": "picture"})
     flow = await hass.config_entries.options.async_configure(
         flow["flow_id"], {"image_quality": "sd", "live_quality": "hd", "h264": False}
     )

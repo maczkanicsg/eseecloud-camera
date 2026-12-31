@@ -56,17 +56,49 @@
     }
   },
   "options": {
+    "error": {
+      "no_phone": "Wybierz co najmniej jeden telefon. Potrzebna jest na nim aplikacja Home Assistant.",
+      "no_kind": "Wybierz co najmniej jedno.",
+      "no_camera": "Wybierz co najmniej jedną kamerę."
+    },
     "step": {
       "init": {
-        "title": "Jakość obrazu",
+        "title": "Ustawienia",
+        "menu_options": {
+          "picture": "Obraz i ruch",
+          "alerts": "Powiadomienia na telefony"
+        }
+      },
+      "picture": {
+        "title": "Obraz i ruch",
         "data": {
           "image_quality": "Zdjęcie",
           "live_quality": "Obraz na żywo",
-          "h264": "Przekształcaj obraz na żywo, aby działał na każdym telefonie"
+          "h264": "Przekształcaj obraz na żywo, aby działał na każdym telefonie",
+          "detect": "Rozpoznawaj, co się poruszyło"
         },
         "data_description": {
           "live_quality": "Wysoka jakość uruchamia się wolniej i bardziej obciąża procesor.",
-          "h264": "Wyłącz tylko wtedy, gdy wszystkie Twoje urządzenia odtwarzają wideo H.265."
+          "h264": "Wyłącz tylko wtedy, gdy wszystkie Twoje urządzenia odtwarzają wideo H.265.",
+          "detect": "Odróżnia ludzi, pojazdy i zwierzęta od niegroźnego ruchu. Działa na tym urządzeniu, żaden obraz go nie opuszcza."
+        }
+      },
+      "alerts": {
+        "title": "Powiadomienia na telefony",
+        "data": {
+          "alerts": "Powiadamiaj, gdy ktoś jest przy domu",
+          "phones": "Kto dostaje powiadomienia?",
+          "presence": "Nie powiadamiaj, gdy ktoś z nich jest w domu",
+          "kinds": "O czym powiadamiać?",
+          "cameras": "Które kamery?",
+          "indoor": "Kamery w domu: tylko osoby",
+          "open": "Strona otwierana po dotknięciu"
+        },
+        "data_description": {
+          "alerts": "To włącza też rozpoznawanie.",
+          "presence": "Osoby, telefony, samochody albo własny przełącznik. Jeśli to nie twój dom, wybierz strefę tego miejsca. Gdy puste, powiadamia zawsze.",
+          "indoor": "Przy tych kamerach zwierzę domowe ani samochód za oknem nie wywoła powiadomienia.",
+          "open": "Na przykład /lovelace/kamery. Gdy puste, otworzy się kamera."
         }
       }
     }
@@ -81,6 +113,56 @@
     "recorder": {
       "options": {
         "manual": "Podam adres samodzielnie"
+      }
+    },
+    "kind": {
+      "options": {
+        "person": "Osoba",
+        "vehicle": "Pojazd",
+        "animal": "Zwierzę"
+      }
+    }
+  },
+  "entity": {
+    "event": {
+      "recognition": {
+        "name": "Rozpoznanie",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "person": "Osoba",
+              "vehicle": "Pojazd",
+              "animal": "Zwierzę",
+              "nothing": "Niegroźne"
+            }
+          },
+          "score": {
+            "name": "Pewność (%)"
+          }
+        }
+      }
+    },
+    "image": {
+      "last_motion": {
+        "name": "Ostatni ruch"
+      }
+    },
+    "sensor": {
+      "alerts": {
+        "name": "Powiadomienia",
+        "state": {
+          "active": "Aktywne",
+          "muted": "Wyciszone",
+          "home": "Ktoś jest w domu"
+        },
+        "state_attributes": {
+          "until": {
+            "name": "Wyciszone do"
+          },
+          "at_home": {
+            "name": "W domu"
+          }
+        }
       }
     }
   }

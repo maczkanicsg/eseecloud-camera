@@ -56,17 +56,49 @@
     }
   },
   "options": {
+    "error": {
+      "no_phone": "Válassz legalább egy telefont. Kell rá a Home Assistant alkalmazás.",
+      "no_kind": "Válassz legalább egyet.",
+      "no_camera": "Válassz legalább egy kamerát."
+    },
     "step": {
       "init": {
-        "title": "Képminőség",
+        "title": "Beállítások",
+        "menu_options": {
+          "picture": "Kép és mozgás",
+          "alerts": "Értesítés a telefonokra"
+        }
+      },
+      "picture": {
+        "title": "Kép és mozgás",
         "data": {
           "image_quality": "Állókép",
           "live_quality": "Élőkép",
-          "h264": "Élőkép átalakítása, hogy minden telefonon menjen"
+          "h264": "Élőkép átalakítása, hogy minden telefonon menjen",
+          "detect": "Ismerje fel, mi mozgott"
         },
         "data_description": {
           "live_quality": "A jobb minőség lassabban indul, és jobban terheli a gépet.",
-          "h264": "Csak akkor kapcsold ki, ha minden eszközöd lejátssza a H.265 videót."
+          "h264": "Csak akkor kapcsold ki, ha minden eszközöd lejátssza a H.265 videót.",
+          "detect": "Megkülönbözteti az embert, a járművet és az állatot az ártatlan mozgástól. Ezen a gépen fut, a képek nem hagyják el."
+        }
+      },
+      "alerts": {
+        "title": "Értesítés a telefonokra",
+        "data": {
+          "alerts": "Értesítés, ha valaki jár a háznál",
+          "phones": "Kinek szóljon?",
+          "presence": "Ne szóljon, ha ezek közül bármelyik otthon van",
+          "kinds": "Mire szóljon?",
+          "cameras": "Melyik kamerák szóljanak?",
+          "indoor": "Benti kamerák: csak emberre szóljanak",
+          "open": "Rábökéskor ez az oldal nyíljon meg"
+        },
+        "data_description": {
+          "alerts": "Ez a felismerést is bekapcsolja.",
+          "presence": "Személy, telefon, autó, vagy saját kapcsoló. Ha a kamerák nem az otthonodnál vannak, annak a helynek a zónáját válaszd. Ha üres, mindig szól.",
+          "indoor": "Ezeknél a háziállat és az ablakon át látszó autó miatt nem jön értesítés.",
+          "open": "Például /lovelace/kamerak. Ha üres, a kamera képe nyílik meg."
         }
       }
     }
@@ -81,6 +113,56 @@
     "recorder": {
       "options": {
         "manual": "Kézzel adom meg a címet"
+      }
+    },
+    "kind": {
+      "options": {
+        "person": "Ember",
+        "vehicle": "Jármű",
+        "animal": "Állat"
+      }
+    }
+  },
+  "entity": {
+    "event": {
+      "recognition": {
+        "name": "Felismerés",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "person": "Ember",
+              "vehicle": "Jármű",
+              "animal": "Állat",
+              "nothing": "Ártatlan"
+            }
+          },
+          "score": {
+            "name": "Biztosság (%)"
+          }
+        }
+      }
+    },
+    "image": {
+      "last_motion": {
+        "name": "Utolsó mozgás"
+      }
+    },
+    "sensor": {
+      "alerts": {
+        "name": "Kamerák jelzése",
+        "state": {
+          "active": "Jelez",
+          "muted": "Némítva",
+          "home": "Valaki otthon van"
+        },
+        "state_attributes": {
+          "until": {
+            "name": "Némítva eddig"
+          },
+          "at_home": {
+            "name": "Otthon van"
+          }
+        }
       }
     }
   }

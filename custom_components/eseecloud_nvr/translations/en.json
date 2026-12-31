@@ -56,17 +56,49 @@
     }
   },
   "options": {
+    "error": {
+      "no_phone": "Choose at least one phone. It needs the Home Assistant app.",
+      "no_kind": "Choose at least one.",
+      "no_camera": "Choose at least one camera."
+    },
     "step": {
       "init": {
-        "title": "Picture quality",
+        "title": "Settings",
+        "menu_options": {
+          "picture": "Pictures and motion",
+          "alerts": "Alerts to phones"
+        }
+      },
+      "picture": {
+        "title": "Pictures and motion",
         "data": {
           "image_quality": "Still image",
           "live_quality": "Live video",
-          "h264": "Convert live video so that every phone can play it"
+          "h264": "Convert live video so that every phone can play it",
+          "detect": "Recognise what moved"
         },
         "data_description": {
           "live_quality": "High quality starts slower and uses more processing power.",
-          "h264": "Only switch this off if all your devices can play H.265 video."
+          "h264": "Only switch this off if all your devices can play H.265 video.",
+          "detect": "Tells people, vehicles and animals from harmless motion. It runs on this machine, no picture leaves it."
+        }
+      },
+      "alerts": {
+        "title": "Alerts to phones",
+        "data": {
+          "alerts": "Alert when somebody is at the house",
+          "phones": "Who gets the alerts?",
+          "presence": "Stay silent while any of these is at home",
+          "kinds": "What should it alert about?",
+          "cameras": "Which cameras?",
+          "indoor": "Indoor cameras: people only",
+          "open": "Page that a tap opens"
+        },
+        "data_description": {
+          "alerts": "This also switches the recognition on.",
+          "presence": "People, phones, cars, or a switch of your own. For a house that is not your home, choose its zone. If it is empty, it always alerts.",
+          "indoor": "On these, a pet or a car seen through the window causes no alert.",
+          "open": "For example /lovelace/cameras. If it is empty, the camera opens."
         }
       }
     }
@@ -81,6 +113,56 @@
     "recorder": {
       "options": {
         "manual": "Enter the address myself"
+      }
+    },
+    "kind": {
+      "options": {
+        "person": "Person",
+        "vehicle": "Vehicle",
+        "animal": "Animal"
+      }
+    }
+  },
+  "entity": {
+    "event": {
+      "recognition": {
+        "name": "Recognition",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "person": "Person",
+              "vehicle": "Vehicle",
+              "animal": "Animal",
+              "nothing": "Harmless"
+            }
+          },
+          "score": {
+            "name": "Certainty (%)"
+          }
+        }
+      }
+    },
+    "image": {
+      "last_motion": {
+        "name": "Last motion"
+      }
+    },
+    "sensor": {
+      "alerts": {
+        "name": "Alerts",
+        "state": {
+          "active": "Active",
+          "muted": "Muted",
+          "home": "Somebody is at home"
+        },
+        "state_attributes": {
+          "until": {
+            "name": "Muted until"
+          },
+          "at_home": {
+            "name": "At home"
+          }
+        }
       }
     }
   }

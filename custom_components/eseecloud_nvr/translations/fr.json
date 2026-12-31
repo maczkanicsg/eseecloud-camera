@@ -56,17 +56,49 @@
     }
   },
   "options": {
+    "error": {
+      "no_phone": "Choisissez au moins un téléphone. Il lui faut l'application Home Assistant.",
+      "no_kind": "Choisissez-en au moins un.",
+      "no_camera": "Choisissez au moins une caméra."
+    },
     "step": {
       "init": {
-        "title": "Qualité d'image",
+        "title": "Réglages",
+        "menu_options": {
+          "picture": "Images et mouvement",
+          "alerts": "Alertes sur les téléphones"
+        }
+      },
+      "picture": {
+        "title": "Image et mouvement",
         "data": {
           "image_quality": "Image fixe",
           "live_quality": "Vidéo en direct",
-          "h264": "Convertir la vidéo en direct pour tous les téléphones"
+          "h264": "Convertir la vidéo en direct pour tous les téléphones",
+          "detect": "Reconnaître ce qui a bougé"
         },
         "data_description": {
           "live_quality": "La haute qualité démarre plus lentement et demande plus de puissance.",
-          "h264": "À désactiver uniquement si tous vos appareils lisent la vidéo H.265."
+          "h264": "À désactiver uniquement si tous vos appareils lisent la vidéo H.265.",
+          "detect": "Distingue les personnes, les véhicules et les animaux d'un mouvement sans importance. Tout se passe sur cette machine, aucune image n'en sort."
+        }
+      },
+      "alerts": {
+        "title": "Alertes sur les téléphones",
+        "data": {
+          "alerts": "Alerter quand quelqu'un est près de la maison",
+          "phones": "Qui reçoit les alertes ?",
+          "presence": "Rester silencieux tant que l'un d'eux est à la maison",
+          "kinds": "Alerter pour quoi ?",
+          "cameras": "Quelles caméras ?",
+          "indoor": "Caméras intérieures : personnes seulement",
+          "open": "Page ouverte en touchant l'alerte"
+        },
+        "data_description": {
+          "alerts": "Cela active aussi la reconnaissance.",
+          "presence": "Personnes, téléphones, voitures ou un interrupteur à vous. Pour une maison où vous n'habitez pas, choisissez sa zone. Si c'est vide, l'alerte est toujours envoyée.",
+          "indoor": "Avec celles-ci, un animal ou une voiture vue par la fenêtre ne provoque pas d'alerte.",
+          "open": "Par exemple /lovelace/cameras. Si c'est vide, la caméra s'ouvre."
         }
       }
     }
@@ -81,6 +113,56 @@
     "recorder": {
       "options": {
         "manual": "Saisir l'adresse moi-même"
+      }
+    },
+    "kind": {
+      "options": {
+        "person": "Personne",
+        "vehicle": "Véhicule",
+        "animal": "Animal"
+      }
+    }
+  },
+  "entity": {
+    "event": {
+      "recognition": {
+        "name": "Reconnaissance",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "person": "Personne",
+              "vehicle": "Véhicule",
+              "animal": "Animal",
+              "nothing": "Sans importance"
+            }
+          },
+          "score": {
+            "name": "Certitude (%)"
+          }
+        }
+      }
+    },
+    "image": {
+      "last_motion": {
+        "name": "Dernier mouvement"
+      }
+    },
+    "sensor": {
+      "alerts": {
+        "name": "Alertes",
+        "state": {
+          "active": "Actives",
+          "muted": "En silence",
+          "home": "Quelqu'un est à la maison"
+        },
+        "state_attributes": {
+          "until": {
+            "name": "En silence jusqu'à"
+          },
+          "at_home": {
+            "name": "À la maison"
+          }
+        }
       }
     }
   }

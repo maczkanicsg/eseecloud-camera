@@ -5,7 +5,8 @@ from __future__ import annotations
 import asyncio
 import logging
 import time
-from collections.abc import Callable
+from collections import deque
+from collections.abc import Callable, Iterable
 from contextlib import nullcontext, suppress
 from dataclasses import dataclass
 from datetime import UTC, datetime
@@ -16,6 +17,10 @@ from .const import (
     IMAGE_LINGER,
     IMAGE_PAUSE,
     IMAGE_WAIT,
+    MEMORY_ERROR_PAUSE,
+    MEMORY_MOST,
+    MEMORY_SPAN,
+    MEMORY_STEP,
     QUALITY_SD,
     STREAM_IDS,
 )
@@ -24,29 +29,34 @@ from .kp2p import Frame, Kp2pBusyError, Kp2pError, LiveStream
 _LOGGER = logging.getLogger(__name__)
 
 type OpenStream = Callable[[int], LiveStream]
+type OpenVideo = Callable[[int, int], LiveStream]  # channel, stream
 _PREVIEW = STREAM_IDS[QUALITY_SD]
 _QUIET = ("-hide_banner", "-loglevel", "error", "-nostdin")
 
 
-async def _to_jpeg(ffmpeg: str, codec: str, picture: bytes) -> bytes:
+async def _run_ffmpeg(ffmpeg: str, codec: str, video: bytes, *arguments: str) -> bytes:
+    """Turn camera video into one or more JPEGs."""
     process = await asyncio.create_subprocess_exec(
-        ffmpeg, *_QUIET, "-f", codec, "-i", "pipe:0", "-frames:v", "1", "-q:v", "4",
-        "-f", "mjpeg", "pipe:1",
+        ffmpeg, *_QUIET, "-f", codec, "-i", "pipe:0", *arguments, "-q:v", "4", "pipe:1",
         stdin=asyncio.subprocess.PIPE,
         stdout=asyncio.subprocess.PIPE,
         stderr=asyncio.subprocess.PIPE,
     )  # fmt: skip
     try:
         async with asyncio.timeout(15):
-            image, error = await process.communicate(picture)
+            images, error = await process.communicate(video)
     except BaseException:
         with suppress(ProcessLookupError):
             process.kill()
         await process.wait()
         raise
-    if not image.startswith(b"\xff\xd8"):
+    if not images.startswith(b"\xff\xd8"):
         raise Kp2pError(f"ffmpeg made no image: {error.decode(errors='replace')[:200]}")
-    return image
+    return images
+
+
+async def _to_jpeg(ffmpeg: str, codec: str, picture: bytes) -> bytes:
+    return await _run_ffmpeg(ffmpeg, codec, picture, "-frames:v", "1", "-f", "mjpeg")
 
 
 type _Job = tuple[int, int]  # channel, stream
@@ -124,6 +134,18 @@ class Images:
         image = final or small
         return image.data if image else None
 
+    async def fetch(self, channel: int) -> bytes | None:
+        """Return an image taken now, or None if there is no new one in time."""
+        before = self._images.get((channel, self._final))
+        await asyncio.wait({self.refresh(channel)}, timeout=IMAGE_WAIT)
+        image = self._images.get((channel, self._final))
+        return image.data if image and image is not before else None
+
+    def last(self, channel: int) -> tuple[bytes, float] | None:
+        """Return the last final image and when it was taken (monotonic)."""
+        image = self._images.get((channel, self._final))
+        return (image.data, image.clock) if image else None
+
     def _done(self, job: _Job) -> None:
         if (asked := self._jobs.pop(job, None)) and not asked.done():
             asked.set_result(None)
@@ -198,6 +220,87 @@ class Images:
             self._done(job)
         if update := self._listeners.get(job[0]):
             update()
+
+
+class Memory:
+    """Keeps the last seconds of video, to see who was there before the motion was told."""
+
+    def __init__(
+        self,
+        ffmpeg: str,
+        connect: OpenVideo,
+        channels: Callable[[], Iterable[int]],
+        tell: Callable[[int, Frame], None] | None = None,
+    ) -> None:
+        self._ffmpeg = ffmpeg
+        self._connect = connect
+        self._channels = channels
+        self._tell = tell  # called with every picture as it comes, still encoded
+        # Each group starts with a key picture; the others only make sense after it.
+        self._groups: dict[int, deque[list[tuple[float, Frame]]]] = {}
+
+    async def run(self) -> None:
+        """Follow all cameras for as long as the integration runs."""
+        await asyncio.gather(*(self._follow(channel) for channel in tuple(self._channels())))
+
+    async def _follow(self, channel: int) -> None:
+        while True:
+            pause = MEMORY_ERROR_PAUSE
+            joined = False
+            try:
+                async with self._connect(channel, _PREVIEW) as stream:
+                    async for frame in stream.frames():
+                        if joined := joined or frame.key:
+                            self._keep(channel, frame)
+                            if self._tell:
+                                self._tell(channel, frame)
+            except Kp2pBusyError:  # this camera is off, or the recorder has too many viewers
+                pause = BUSY_PAUSE
+            except (Kp2pError, TimeoutError, OSError) as err:
+                _LOGGER.debug("Memory of channel %s: %s", channel + 1, err)
+            await asyncio.sleep(pause)
+
+    def _keep(self, channel: int, frame: Frame) -> None:
+        now, groups = time.monotonic(), self._groups.setdefault(channel, deque())
+        if frame.key:
+            groups.append([])
+            while len(groups) > 1 and (
+                groups[1][:1] and groups[1][0][0] < now - MEMORY_SPAN
+                or sum(len(f.data) for group in groups for _, f in group) > MEMORY_MOST
+            ):
+                groups.popleft()
+        if len(groups[-1]) < 3000:
+            groups[-1].append((now, frame))
+
+    def seconds(self, channel: int) -> float:
+        """Return how much is kept."""
+        kept = [group for group in self._groups.get(channel, ()) if group]
+        return kept[-1][-1][0] - kept[0][0][0] if kept else 0.0
+
+    async def pictures(self, channel: int, after: float) -> list[tuple[float, bytes]]:
+        """Return (when, JPEG) for about every second since then (monotonic), the newest first."""
+        after = max(after, time.monotonic() - MEMORY_SPAN)
+        groups = [g for g in self._groups.get(channel, ()) if g and g[-1][0] > after]
+        if not (video := [entry for group in groups for entry in group]):
+            return []
+        first = video[0][1]
+        last, step = len(video) - 1, max(1, round(first.fps * MEMORY_STEP))
+        try:
+            images = await _run_ffmpeg(
+                self._ffmpeg, first.codec, b"".join(frame.data for _, frame in video),
+                "-vf", f"select=not(mod({last}-n\\,{step}))", "-fps_mode", "passthrough",
+                "-c:v", "mjpeg", "-f", "image2pipe",
+            )  # fmt: skip
+        except (Kp2pError, TimeoutError, OSError) as err:
+            _LOGGER.debug("The memory of channel %s is not usable: %s", channel + 1, err)
+            return []
+        parts = images.split(b"\xff\xd9\xff\xd8")
+        whole = [
+            (b"\xff\xd8" if i else b"") + part + (b"\xff\xd9" if i < len(parts) - 1 else b"")
+            for i, part in enumerate(parts)
+        ]
+        times = [video[i][0] for i in range(last, -1, -step)]
+        return [(when, image) for when, image in zip(times, reversed(whole)) if when > after]
 
 
 class _TsCache:

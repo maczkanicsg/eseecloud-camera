@@ -8,13 +8,16 @@ Ha a kameráidat a telefonodon az **EseeCloud** alkalmazásban nézed, és van h
 
 Kirakhatod a kamerák képét az irányítópultra, a világítás, a fűtés és a többi eszközöd mellé. A kép egyenesen a rögzítőből jön, a saját hálózatodon, felhő nélkül. Az EseeCloud alkalmazás közben ugyanúgy használható marad.
 
-**Mire nem jó?** Hangot, visszajátszást és mozgásjelzést nem ad, ezekre maradjon az EseeCloud. Rögzítő nélküli, önálló kamerával nincs kipróbálva.
+**Mire nem jó?** Hangot és visszajátszást nem ad, ezekre maradjon az EseeCloud. Rögzítő nélküli, önálló kamerával nincs kipróbálva.
 
 ## Mit tud?
 
 - Magától megtalálja a rögzítőt a hálózaton.
 - Magától felveszi az összes kamerát, akár 3, akár 10 van. Az új kamera később is magától megjelenik.
 - A kép azonnal megjelenik kicsiben, és rögtön utána élesre (HD) vált. Koppintásra élőkép.
+- Felismeri, mi mozgott: ember, jármű, állat, vagy semmi említésre méltó. Ez a saját gépeden fut, ehhez egyetlen kép sem megy el sehová.
+- Képes értesítést küld a kiválasztott telefonokra, de csak akkor, ha senki nincs otthon.
+- Forgatja a forgatható kamerákat, és megjegyzi az állásaikat.
 - Saját kártya: a listából kipipálod, melyik kamera kerüljön rá.
 - 12 nyelven tud: angol, magyar, német, francia, spanyol, olasz, portugál, holland, lengyel, cseh, szlovák, román. A Home Assistant nyelvét követi, a kártyán mást is választhatsz.
 
@@ -22,7 +25,7 @@ Kirakhatod a kamerák képét az irányítópultra, a világítás, a fűtés é
 
 - Home Assistant **2026.11 vagy újabb**. Ebben már benne van a Marketplace, amiből ez települ, mást nem kell hozzá telepíteni.
 - Egy ingyenes [GitHub](https://github.com/signup)-fiók. Telepítéskor a Home Assistant kérheti, hogy kapcsold össze vele.
-- A rögzítő legyen bekapcsolva, és ugyanazon a hálózaton, mint a Home Assistant.
+- A rögzítő legyen bekapcsolva, és ugyanazon a hálózaton, mint a Home Assistant. A K8510-W típussal van kipróbálva, de a hasonlókkal is mennie kell.
 - A rögzítő **eszközjelszava**. Ez nem az EseeCloud-fiókod jelszava, hanem az, amelyik magához a rögzítőhöz tartozik. Nézd meg a rögzítő dobozát, a matricáját, vagy az alkalmazásban az eszköz beállításait. Ha sehol sem találod, a rögzítő gyári visszaállítása után tudsz újat megadni. Utána a kamerákat valószínűleg újra kell párosítani.
 
 ## Telepítés
@@ -72,6 +75,25 @@ Az irányítópulton: **Szerkesztés → Kártya hozzáadása**. Válassz ki egy
 
 A kártya beállításánál kipipálod, melyik kamera legyen rajta. Többet is választhatsz, átnevezheted és sorba rakhatod őket. Ha telepítés után nem látod a kártyát, frissítsd az oldalt, telefonon zárd be és nyisd meg újra az alkalmazást.
 
+## Értesítés a telefonodra
+
+**Beállítások → Eszközök és szolgáltatások → EseeCloud Camera → fogaskerék → Értesítés a telefonokra.** Itt kiválaszthatod:
+
+- **Kinek szóljon.** A telefonokon legyen rajta a Home Assistant alkalmazás.
+- **Ki miatt hallgasson.** Személyek, telefonok, autók, vagy egy saját kapcsoló. Amíg bármelyik otthon van, nem jön értesítés. Ha nem az otthonodról van szó, annak a helynek a zónáját válaszd.
+- **Mire szóljon:** ember, jármű, állat.
+- **Melyik kamera szóljon,** és melyik van bent a házban. A bentiek csak emberre szólnak, háziállatra nem.
+
+Ismerős jár ott? Némítsd el 1 vagy 3 órára az értesítés gombjaival vagy a kártyán. A némítás mindenkinél érvényes, és bárki feloldhatja. A kártyán az is látszik, miért hallgat, például „Nem jelez, otthon van: Anna”, így kiderül, ha egy telefon tévesen otthon maradt.
+
+Saját automatizmushoz ott van az `eseecloud_nvr.mute` és az `eseecloud_nvr.unmute` művelet, meg egy érzékelő, amelynek az állapota `active`, `muted` vagy `home`.
+
+*Ez kényelmi funkció, nem riasztó: a felismerés elnézhet valakit, és az értesítés késhet.*
+
+## A kamera forgatása
+
+Bökj egy kamerára a kártyán. Az élőképen a nyilakra röviden bökve kicsit fordul, nyomva tartva folyamatosan. A **+ Mentés** megjegyzi, merre néz most. Az elmentett állást nyomva tartva törölheted.
+
 ## Ha valami nem megy
 
 | Mit látsz? | Mit tegyél? |
@@ -79,16 +101,17 @@ A kártya beállításánál kipipálod, melyik kamera legyen rajta. Többet is 
 | Nem találja a rögzítőt | Add meg kézzel a címét. A routered listájában vagy a rögzítő hálózati beállításainál találod. |
 | Rossz a jelszó | A rögzítő eszközjelszava kell, nem az EseeCloud-fióké. |
 | Egy kamera nem elérhető | A rögzítő nem látja a kamerát. Nézd meg, van-e áram alatt. |
+| Nem jön értesítés | Nézd meg a kártyát: kiírja, ha némítva van, vagy ha valaki otthon van. Nézd meg azt is, hogy a Home Assistant alkalmazás küldhet-e értesítést. |
 | Homályos marad a kép | A rögzítő épp nem tud éles képet adni, például mert más is nézi. Kb. egy perc múlva magától újra próbálja. |
 
-A képminőséget az integráció **Beállítás** gombjánál változtathatod meg.
+A képminőséget ugyanennél a fogaskeréknél, a „Kép és mozgás” alatt változtathatod meg. A felismerés is ott kapcsolható ki.
 
 ## Amit jó tudni
 
-- Csak a rögzítővel beszél, a saját hálózatodon belül. Beállítást nem módosít rajta.
-- A rögzítő gyengén titkosítja a jelszavát, ezért olyat használj hozzá, amit máshol nem.
-- Kipróbálva: K8510-W rögzítő (3.6.2.11 firmware), 3 kamerával.
+- Csak a rögzítővel beszél, a saját hálózatodon belül. Beállítást nem módosít rajta, csak a forgatható kamerák elmentett állásait.
+- Az értesítés úgy megy, mint a Home Assistant alkalmazás minden értesítése: az Apple vagy a Google szerverén át. A képet a telefonod a saját Home Assistantodról tölti le.
+- Az ilyen rögzítők gyengén titkosítják a jelszavukat, ezért olyat használj hozzá, amit máshol nem.
 
 ## Köszönet
 
-A videó protokollja: [dooxlait/hiseeu-kp2p](https://github.com/dooxlait/hiseeu-kp2p), a rögzítő HTTP-felülete: [meust3/home-assistant-jooan-nvr](https://github.com/meust3/home-assistant-jooan-nvr) (mindkettő MIT). Az EseeCloudhoz hivatalosan nincs köze.
+A videó protokollja: [dooxlait/hiseeu-kp2p](https://github.com/dooxlait/hiseeu-kp2p), a rögzítő HTTP-felülete: [meust3/home-assistant-jooan-nvr](https://github.com/meust3/home-assistant-jooan-nvr) (mindkettő MIT). A felismerés a Megvii [YOLOX-Tiny](https://github.com/Megvii-BaseDetection/YOLOX) modellje (Apache 2.0), nyilvános képeken tanítva. Az EseeCloudhoz hivatalosan nincs köze.

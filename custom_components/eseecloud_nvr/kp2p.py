@@ -28,7 +28,10 @@ FIELD_KEY = b"~!JUAN*&Vision-="
 
 IOT_PING, IOT_DATA, IOT_OPEN, IOT_OPEN_OK, IOT_DATA_PRIO = 17, 19, 20, 21, 43
 API_LOGIN, API_LOGIN_OK, API_LIVE, API_LIVE_OK = 10, 11, 30, 31
+API_TURN, API_TURN_OK = 20, 21
 LIVE_STOP, LIVE_START = 1, 2
+TURN_STOP, TURN_UP, TURN_DOWN, TURN_LEFT, TURN_RIGHT = 0, 2, 3, 4, 5
+TURN_POSITION_SET, TURN_POSITION_GO, TURN_POSITION_CLEAR = 13, 14, 15
 MAX_FRAME = 16 * 1024 * 1024
 
 
@@ -81,6 +84,7 @@ class LiveStream:
 
     Live video: `async with LiveStream(..., channel, stream) as s: async for frame in s.frames()`.
     Still pictures: leave the channel out, then call `picture()` for camera after camera.
+    Turning a camera: leave the channel out as well, then call `turn()`.
     """
 
     def __init__(
@@ -196,6 +200,18 @@ class LiveStream:
         self._live = False
         if self._stream == 0:  # HD has a single slot: give the recorder a moment to free it
             await asyncio.sleep(0.05)
+
+    async def turn(self, channel: int, action: int, value: int = 0) -> int:
+        """Start or stop a movement (the value is its speed), or use a saved position.
+
+        Returns the answer of the recorder; 0 is good.
+        """
+        try:
+            async with asyncio.timeout(self._wait):
+                await self._api(API_TURN, struct.pack("<IIII", channel, action, value, 0))
+                return await self._wait_api(API_TURN_OK)
+        except (TimeoutError, ClientError, OSError) as err:
+            raise Kp2pError(f"no answer: {type(err).__name__}") from err
 
     async def picture(self, channel: int, stream: int) -> Frame:
         """Return one key picture. The recorder has it ready, so this takes milliseconds."""
